@@ -1,0 +1,17 @@
+[project]
+name = "l2-vs-irls-gravity-inversion"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "abdullahNaeem202", email = "abdullahnaeem@hotmail.ca" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+l2-vs-irls-gravity-inversion = "l2_vs_irls_gravity_inversion:main"
+
+[build-system]
+requires = ["uv_build>=0.12.6,<0.13.0"]
+build-backend = "uv_build"
