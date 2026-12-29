@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
-    { name = "abdullahNaeem202", email = "abdullahnaeem@hotmail.ca" }
+    { name = "abdullahNaeem202" }
 ]
 requires-python = ">=3.12"
 dependencies = [
@@ -22,3 +22,20 @@ l2-vs-irls-gravity-inversion = "l2_vs_irls_gravity_inversion:main"
 [build-system]
 requires = ["uv_build>=0.12.6,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyrefly>=1.5.3",
+    "ruff>=0.17.8",
+]
+
+# The tutorial notebooks are unmodified SimPEG reference copies, not project code.
+[tool.ruff]
+extend-exclude = [
+    "notebooks/fwd_gravity_anomaly_3d.ipynb",
+    "notebooks/inv_gravity_anomaly_3d.ipynb",
+    "notebooks/weighting_strategies.ipynb",
+]
+
+[tool.pyrefly]
+project-includes = ["src", "tests"]
