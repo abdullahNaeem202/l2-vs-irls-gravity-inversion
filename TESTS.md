@@ -45,7 +45,7 @@ L2 recovers two smooth bodies with the right signs and horizontal positions, but
 | Dense body | positive density near x=35 | peak at x=32.5 | pass |
 | Light body | negative density near x=-35 | peak at x=-27.5 | pass |
 
-Three separate re-runs gave `phi_d` of 255 to 257, because the starting beta estimate is random.
+Six separate re-runs gave a range of `phi_d` from about 255 to 263, because the starting beta estimate is random.
 
 Recovered vs true bodies (report-only). True bodies are those defined in the notebook's "Plot True, L2 and IRLS Models" section, the same as in the forward notebook.
 
@@ -73,7 +73,7 @@ Both runs stopped at the limit of 25 IRLS cycles, not because the sparse model h
 
 The tutorial changes more than the regularization between methods: mesh (tensor to tree), uncertainties (reduced at 9 of 289 data for IRLS), optimizer, and bounds (none for L2, -1 to 1 g/cc for IRLS). These differences cannot be credited to IRLS alone and are not project results.
 
-Measured in three separate re-runs of the notebook code, which agreed closely; values are from the first. "Half-peak" means cells with at least half the body's peak density.
+Measured in three separate re-runs of the notebook code, which agreed closely; values are from the first. "Half-peak" means cells with at least half the body's peak density; half-peak centres are density-weighted averages of those cells' positions.
 
 | Measure | Body | True | L2 | IRLS |
 | --- | --- | --- | --- | --- |

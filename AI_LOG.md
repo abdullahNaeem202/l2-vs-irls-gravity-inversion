@@ -2,6 +2,15 @@
 
 A record of work done with AI coding assistants on this project: what was asked, what was changed, and how it was verified. Newest entries first.
 
+## 2026-12-30 — Inversion notebook results cross-check
+
+- **Tool**: Claude Code
+- **Request**: Check that `TESTS.md` and `README.md` match the inversion notebook, review its warnings, and commit the notebook's IRLS run.
+- **Changes**:
+  - Committed the working notebook with its SimPEG 0.26.0 IRLS outputs; the committed copy still had the tutorial's saved 0.25.0 outputs in the IRLS half.
+  - Widened the L2 re-run `phi_d` range in `TESTS.md` to 255 to 263 over six re-runs, and stated that half-peak centres are density-weighted.
+- **Verification**: Compared the recorded values with the saved run and with three new re-runs of the notebook code outside the repo. The notebook's code is unchanged from the tutorial, and its warnings do not affect the results.
+
 ## 2026-12-29 — IRLS inversion notebook check
 
 - **Tool**: Claude Code
