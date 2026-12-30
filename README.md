@@ -48,6 +48,12 @@ In order to keep the comparison between L2 and IRLS regularization fair, switchi
 - **Full Test Suite**: L2 and IRLS will be tested on 20 hidden synthetic bodies and 10 gradual-edge bodies. There will also be 46 no-body false alarm runs, consisting of 30 at correct noise (`0.01 mGal`) and 16 with underestimated noise (`1.5x` and `2x` true noise). A false alarm is any no-body run with a peak density of `> 0.01 g/cc`. 
 - **Silent IRLS Guard**: Every run JSON will record `irls_started` so IRLS runs that never leave the L2 stage are explicitly flagged. 
 
+## Layout 
+
+- **notebooks/** - simPEG Exploration notebooks (references, working copies with results alongside them in `working/`)
+- **tests/** - Checks that must pass before results are trusted - check `TESTS.md` for tracked and completed tests. 
+
+
 ## Results 
 
 [placeholder]

@@ -2,6 +2,16 @@
 
 A record of work done with AI coding assistants on this project: what was asked, what was changed, and how it was verified. Newest entries first.
 
+## 2026-12-29 — Forward notebook sign check
+
+- **Tool**: Claude Code
+- **Request**: Check the forward simulation notebook results against the sign convention, record min/max values, and ignore its generated data files.
+- **Changes**:
+  - Recorded the sign check and min/max `gz` values in `TESTS.md`.
+  - Added `notebooks/working/fwd_gravity_anomaly_3d_outputs/` to `.gitignore`.
+  - Excluded `notebooks/working/` from `ruff` in `pyproject.toml`: the working copies keep the tutorials' original code style.
+- **Verification**: Re-ran the notebook code outside the repo; both output files matched the saved ones byte for byte. Simulated each body separately to confirm its sign.
+
 ## 2026-12-28 — Repository hygiene
 
 - **Tool**: Claude Code

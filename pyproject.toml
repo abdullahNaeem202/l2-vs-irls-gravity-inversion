@@ -35,6 +35,7 @@ extend-exclude = [
     "notebooks/fwd_gravity_anomaly_3d.ipynb",
     "notebooks/inv_gravity_anomaly_3d.ipynb",
     "notebooks/weighting_strategies.ipynb",
+    "notebooks/working/",
 ]
 
 [tool.pyrefly]

@@ -17,6 +17,22 @@ All four must pass before committing (see `AGENTS.md`).
 | --- | --- | --- |
 | `tests/test_package.py` | `test_package_imports` | Package imports and exposes `main` (skeleton smoke test) |
 
+## Manual Notebook Checks
+
+One-off checks of the SimPEG tutorial notebooks, not run by `pytest`. These are not project results.
+
+### Forward simulation sign check (`notebooks/working/fwd_gravity_anomaly_3d.ipynb`), 2026-12-29: pass
+
+Z is positive upward, so a dense body should give negative `gz` and a light body positive `gz`. Values are noise-free `dpred` in mGal over 289 receivers. The single-body rows come from re-running the simulation with only that body in the model.
+
+| Model | Min `gz` (mGal) | Max `gz` (mGal) | Expected sign | Result |
+| --- | --- | --- | --- | --- |
+| Both bodies (as in notebook) | `-0.011910` at x=30, y=0 | `+0.018925` at x=-30, y=0 | negative near sphere, positive near block | pass |
+| Dense sphere only (`+0.2 g/cc`, centre x=35) | `-0.013975` | `-0.000200` | negative everywhere | pass |
+| Light block only (`-0.2 g/cc`, centre x=-35) | `+0.000329` | `+0.020160` | positive everywhere | pass |
+
+The saved `gravity_data.obs` includes added noise (seed 737, 2% of peak), so its range differs: `-0.012083` to `+0.019114` mGal.
+
 ## Planned Milestone Checks
 
 Tick each item and list its test(s) above once implemented.
