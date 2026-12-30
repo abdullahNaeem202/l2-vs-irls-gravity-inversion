@@ -2,6 +2,15 @@
 
 A record of work done with AI coding assistants on this project: what was asked, what was changed, and how it was verified. Newest entries first.
 
+## 2026-12-30 — Survey function review and tests
+
+- **Tool**: Claude Code
+- **Request**: Review `make_survey` in `make_synthetic.py`, write its tests, and fix the remaining failures.
+- **Changes**:
+  - Added `tests/test_make_synthetic.py` and listed its tests in `TESTS.md`.
+  - Fixed two bugs in `make_survey`: it rejected grids centred on zero, and it used the step size as the number of receivers. Added type hints.
+- **Verification**: `uv run pytest -q`, `uv run ruff format --check .`, `uv run ruff check .`, `uv run pyrefly check`.
+
 ## 2026-12-30 — Inversion notebook results cross-check
 
 - **Tool**: Claude Code

@@ -16,6 +16,11 @@ All four must pass before committing (see `AGENTS.md`).
 | Test file | Test | What it checks |
 | --- | --- | --- |
 | `tests/test_package.py` | `test_package_imports` | Package imports and exposes `main` (skeleton smoke test) |
+| `tests/test_make_synthetic.py` | `test_make_survey_places_receivers_at_requested_spacing` | Receiver x and y positions match the requested limits and step sizes |
+| `tests/test_make_synthetic.py` | `test_make_survey_has_one_receiver_per_grid_point` | Receiver count matches the grid, with no repeated locations |
+| `tests/test_make_synthetic.py` | `test_make_survey_puts_all_receivers_at_positive_height` | Every receiver sits at `z = +height_m` (Z positive upward) |
+| `tests/test_make_synthetic.py` | `test_make_survey_measures_only_gz` | The survey records the `gz` component only |
+| `tests/test_make_synthetic.py` | `test_make_survey_rejects_invalid_input` | Reversed or empty limits and non-positive steps or height raise `ValueError` |
 
 ## Manual Notebook Checks
 
