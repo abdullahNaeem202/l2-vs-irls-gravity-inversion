@@ -24,15 +24,16 @@ Install dependencies with `uv`:
 uv sync 
 ```
 
-Run tests, linting, and type checks: 
+Run tests, formatting, linting, and type checks: 
 
 ```bash
 uv run pytest -q
+uv run ruff format --check .
 uv run ruff check . 
 uv run pyrefly check 
 ```
 
-Lauch the exploration notebooks included in `notebooks/`
+Launch the exploration notebooks included in `notebooks/`
 
 ```bash
 uv run jupyter lab 
@@ -40,12 +41,12 @@ uv run jupyter lab
 
 ## Experiment Design 
 
-In order to keep the comparison between L2 and IRLS regularization fair, I ensured that switching methods changed **only** the regularization. Both methods share the exact same synthetic data, inversion mesh, assumed noise, starting/reference model, optimizer, and density bounds. 
+In order to keep the comparison between L2 and IRLS regularization fair, switching methods will change **only** the regularization. Both methods will share the exact same synthetic data, inversion mesh, assumed noise, starting/reference model, optimizer, and density bounds. 
 
-- **Discretization**: Forward data simulated on `25m` cells and inverted on `50m` cells. 
-- **Locked Settings**: Hyperparameters are tuned on 5 practice bodies and locked in a commit before running the hidden test set **once**. 
-- **Full Test Suite**: I tested L2 and IRLS on 20 hidden synthetic bodies and 10 gradual-edge bodies. I also included 46 no-body false alarm runs which consisted of 30 at correct noise (`0.01 mGal`) and 16 with underestimated noise (`1.5x` and `2x` true noise). A false alarm is any no-body run with a peak density of `> 0.01 g/cc`. 
-- **Silent IRLS Guard**: Every run JSON records `irls_started` so IRLS runs that never leave the L2 stage are explicitly flagged. 
+- **Discretization**: Forward data will be simulated on `25m` cells and inverted on `50m` cells. 
+- **Locked Settings**: Hyperparameters will be tuned on 5 practice bodies and locked in a commit before running the hidden test set **once**. 
+- **Full Test Suite**: L2 and IRLS will be tested on 20 hidden synthetic bodies and 10 gradual-edge bodies. There will also be 46 no-body false alarm runs, consisting of 30 at correct noise (`0.01 mGal`) and 16 with underestimated noise (`1.5x` and `2x` true noise). A false alarm is any no-body run with a peak density of `> 0.01 g/cc`. 
+- **Silent IRLS Guard**: Every run JSON will record `irls_started` so IRLS runs that never leave the L2 stage are explicitly flagged. 
 
 ## Results 
 
