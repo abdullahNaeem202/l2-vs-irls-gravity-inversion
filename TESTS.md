@@ -37,8 +37,6 @@ The saved `gravity_data.obs` includes added noise (seed 737, 2% of peak), so its
 
 L2 recovers two smooth bodies with the right signs and horizontal positions, but too shallow and much too weak. "Produced" values are from the saved notebook run (SimPEG 0.26.0); "expected" values are the original tutorial's saved outputs (SimPEG 0.25.0). Body peaks were measured in a separate re-run of the same cells, because the notebook only plots the model; its plots match.
 
-**The IRLS half has not been run.** Outputs in the working notebook after "Plot the Recovered Model" are still the tutorial author's, not this repo's results.
-
 | Check | Expected | Produced | Result |
 | --- | --- | --- | --- |
 | Floor uncertainty | `0.00037204` mGal | `0.00037204` mGal | pass |
@@ -57,6 +55,38 @@ Recovered vs true bodies (report-only). True bodies are those defined in the not
 | Light block | `-0.2` | `-0.038` (19%) | 60 | 83 |
 
 Fit is weakest directly over the bodies: the largest residual is 5.3 times the assumed noise.
+
+### IRLS inversion check (`notebooks/working/inv_gravity_anomaly_3d.ipynb`, IRLS half), 2026-12-29: pass
+
+IRLS entered its sparse stage and matches the tutorial. "Produced" values are from the saved notebook run (SimPEG 0.26.0); "expected" values are the original tutorial's saved outputs (SimPEG 0.25.0).
+
+| Check | Expected | Produced | Result |
+| --- | --- | --- | --- |
+| Sparse stage started ("Start IRLS steps...") | yes | yes, after iteration 12 | pass |
+| Total iterations | 37 | 37 | pass |
+| Final data misfit `phi_d` | 312 (target 289) | 313 (1.08 of target) | pass |
+| Data misfit and model plots | tutorial plots | match by eye | pass |
+
+Both runs stopped at the limit of 25 IRLS cycles, not because the sparse model had settled.
+
+#### L2 vs IRLS in this notebook (report-only, not a fair comparison)
+
+The tutorial changes more than the regularization between methods: mesh (tensor to tree), uncertainties (reduced at 9 of 289 data for IRLS), optimizer, and bounds (none for L2, -1 to 1 g/cc for IRLS). These differences cannot be credited to IRLS alone and are not project results.
+
+Measured in three separate re-runs of the notebook code, which agreed closely; values are from the first. "Half-peak" means cells with at least half the body's peak density.
+
+| Measure | Body | True | L2 | IRLS |
+| --- | --- | --- | --- | --- |
+| Peak density (g/cc) | Dense | `+0.2` | `+0.032` (16%) | `+0.038` (19%) |
+| Peak density (g/cc) | Light | `-0.2` | `-0.038` (19%) | `-0.044` (22%) |
+| Height of peak, z (m) | Dense | 60 (centre) | 83 | 58 |
+| Height of peak, z (m) | Light | 60 (centre) | 83 | 53 |
+| Half-peak centre, z (m) | Dense | 60 | 74 | 66 |
+| Half-peak centre, z (m) | Light | 60 | 72 | 63 |
+| Half-peak volume (m3) | Dense | 11,000 | 19,900 | 42,800 |
+| Half-peak volume (m3) | Light | 18,000 | 32,500 | 71,800 |
+
+IRLS bodies have sharper edges and better depths, but are about four times the true volume and still far too weak.
 
 ## Planned Milestone Checks
 

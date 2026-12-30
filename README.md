@@ -53,6 +53,20 @@ In order to keep the comparison between L2 and IRLS regularization fair, switchi
 - **notebooks/** - simPEG Exploration notebooks (references, working copies with results alongside them in `working/`)
 - **tests/** - Checks that must pass before results are trusted - check `TESTS.md` for tracked and completed tests. 
 
+## Initial Observations From Tutorial Notebooks (Not Project Results)
+
+I ran simPEG's gravity inversion tutorial to understand the basics of the method. The following observations were made:
+
+| | L2 (smooth) | IRLS (sparse) |
+| --- | --- | --- |
+| **Sharpness** | Blurred, with density fading gradually into the background | Clearer edges and a near-zero background, but bodies about 4x their true volume |
+| **Depth** | Density peaks at z = 83 m, about 23 m too shallow | Density peaks at z = 53–58 m, 2–7 m too deep |
+| **Peak density** | 16–19% of true | 19–22% of true |
+
+In the notebook setup (that was not a fair comparison), IRLS gave sharper bodies at better depths, but both models still strongly underestimated density. The tutorial also changes the mesh, data uncertainties, optimizer, and density bounds between methods, so the differences cannot be credited to IRLS alone. See `TESTS.md` for details.
+
+- Sharper doesn't mean the right size: counting cells with at least half the peak density, the IRLS bodies are about 4x the true volume, versus about 1.8x for L2. That is why I would avoid calling IRLS "more compact" here.
+- Depth depends on the measure: using the centre of those same cells, L2 is 12–14 m too shallow and IRLS is 3–6 m too shallow. IRLS is closer either way.
 
 ## Results 
 

@@ -2,6 +2,13 @@
 
 A record of work done with AI coding assistants on this project: what was asked, what was changed, and how it was verified. Newest entries first.
 
+## 2026-12-29 — IRLS inversion notebook check
+
+- **Tool**: Claude Code
+- **Request**: Verify the IRLS half of the inversion notebook and update `TESTS.md`.
+- **Changes**: Recorded the IRLS check (pass) and a report-only L2 vs IRLS table in `TESTS.md`, with the reasons the tutorial comparison is not fair.
+- **Verification**: Compared the saved run's log and plots with the tutorial's saved outputs. Re-ran the notebook code outside the repo three times to measure both recovered models against the true model.
+
 ## 2026-12-29 — L2 inversion notebook check
 
 - **Tool**: Claude Code
