@@ -33,6 +33,31 @@ Z is positive upward, so a dense body should give negative `gz` and a light body
 
 The saved `gravity_data.obs` includes added noise (seed 737, 2% of peak), so its range differs: `-0.012083` to `+0.019114` mGal.
 
+### L2 inversion check (`notebooks/working/inv_gravity_anomaly_3d.ipynb`, up to "Plot the Recovered Model"), 2026-12-29: pass
+
+L2 recovers two smooth bodies with the right signs and horizontal positions, but too shallow and much too weak. "Produced" values are from the saved notebook run (SimPEG 0.26.0); "expected" values are the original tutorial's saved outputs (SimPEG 0.25.0). Body peaks were measured in a separate re-run of the same cells, because the notebook only plots the model; its plots match.
+
+**The IRLS half has not been run.** Outputs in the working notebook after "Plot the Recovered Model" are still the tutorial author's, not this repo's results.
+
+| Check | Expected | Produced | Result |
+| --- | --- | --- | --- |
+| Floor uncertainty | `0.00037204` mGal | `0.00037204` mGal | pass |
+| Iterations to reach target misfit | 8 | 8 | pass |
+| Final data misfit `phi_d` | below target 289 (tutorial: 258) | 258 (0.89 of target) | pass |
+| Dense body | positive density near x=35 | peak at x=32.5 | pass |
+| Light body | negative density near x=-35 | peak at x=-27.5 | pass |
+
+Three separate re-runs gave `phi_d` of 255 to 257, because the starting beta estimate is random.
+
+Recovered vs true bodies (report-only). True bodies are those defined in the notebook's "Plot True, L2 and IRLS Models" section, the same as in the forward notebook.
+
+| Body | True density (g/cc) | Recovered peak (g/cc) | True centre z (m) | Recovered peak z (m) |
+| --- | --- | --- | --- | --- |
+| Dense sphere | `+0.2` | `+0.032` (16%) | 60 | 83 |
+| Light block | `-0.2` | `-0.038` (19%) | 60 | 83 |
+
+Fit is weakest directly over the bodies: the largest residual is 5.3 times the assumed noise.
+
 ## Planned Milestone Checks
 
 Tick each item and list its test(s) above once implemented.

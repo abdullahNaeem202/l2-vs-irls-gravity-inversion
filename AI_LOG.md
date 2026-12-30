@@ -2,6 +2,16 @@
 
 A record of work done with AI coding assistants on this project: what was asked, what was changed, and how it was verified. Newest entries first.
 
+## 2026-12-29 — L2 inversion notebook check
+
+- **Tool**: Claude Code
+- **Request**: Verify the first half (L2) of the inversion notebook against expected outputs and record pass/fail and results.
+- **Changes**:
+  - Recorded the L2 check in `TESTS.md`: pass, with recovered depth too shallow and density too low.
+  - Ignored downloaded and generated data folders in `notebooks/working/` in `.gitignore`.
+  - Shortened local file paths in the working notebook's saved outputs to remove personal information.
+- **Verification**: Compared the saved run's misfit, iterations and plots with the tutorial's saved outputs. Re-ran the L2 cells outside the repo three times to measure the recovered bodies against the true model. The IRLS half has not been run or checked.
+
 ## 2026-12-29 — Forward notebook sign check
 
 - **Tool**: Claude Code

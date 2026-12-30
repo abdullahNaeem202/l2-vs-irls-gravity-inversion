@@ -10,7 +10,9 @@ wheels/
 # Data Files
 data/ 
 *.ipynb_checkpoints/
-notebooks/working/fwd_gravity_anomaly_3d_outputs/
+notebooks/working/*_outputs/
+notebooks/working/*_files/
+notebooks/working/*_files.tar.gz
 
 # Virtual environments
 .venv
