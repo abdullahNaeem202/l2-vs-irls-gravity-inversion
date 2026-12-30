@@ -1,7 +1,7 @@
 [project]
 name = "l2-vs-irls-gravity-inversion"
 version = "0.1.0"
-description = "Add your description here"
+description = "Controlled comparison of smooth (L2) vs sparse (IRLS) regularization for 3D gravity inversion in simPEG, evaluating depth, size, density bias, and false alarms"
 readme = "README.md"
 authors = [
     { name = "abdullahNaeem202" }
