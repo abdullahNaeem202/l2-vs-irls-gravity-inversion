@@ -21,6 +21,10 @@ All four must pass before committing (see `AGENTS.md`).
 | `tests/test_make_synthetic.py` | `test_make_survey_puts_all_receivers_at_positive_height` | Every receiver sits at `z = +height_m` (Z positive upward) |
 | `tests/test_make_synthetic.py` | `test_make_survey_measures_only_gz` | The survey records the `gz` component only |
 | `tests/test_make_synthetic.py` | `test_make_survey_rejects_invalid_input` | Reversed or empty limits and non-positive steps or height raise `ValueError` |
+| `tests/test_make_synthetic.py` | `test_generate_tensor_mesh_has_25_m_cells_throughout_core` | Core cells are 25 m across 800 m x 800 m and down to 400 m depth |
+| `tests/test_make_synthetic.py` | `test_generate_tensor_mesh_is_centred_with_top_at_ground` | Mesh is centred on x = y = 0 with its top at `z = 0` |
+| `tests/test_make_synthetic.py` | `test_generate_tensor_mesh_padding_grows_outward` | Padding grows by 1.3x at the sides and below, with none above the core |
+| `tests/test_make_synthetic.py` | `test_generate_tensor_mesh_active_cells_match_flat_ground` | Every cell is active, matching `active_from_xyz` for flat ground at `z = 0` |
 
 ## Manual Notebook Checks
 

@@ -2,6 +2,16 @@
 
 A record of work done with AI coding assistants on this project: what was asked, what was changed, and how it was verified. Newest entries first.
 
+## 2026-12-30 — Forward mesh review and tests
+
+- **Tool**: Claude Code
+- **Request**: Review `generate_tensor_mesh` in `make_synthetic.py`, define its active cells without topography, and write its tests.
+- **Changes**:
+  - Marked every mesh cell active, because the ground is flat at the top of the mesh (`z = 0`), and returned the active cells with the mesh.
+  - Removed a check on undefined size arguments and added the missing imports.
+  - Added four mesh tests to `tests/test_make_synthetic.py` and listed them in `TESTS.md`.
+- **Verification**: `uv run pytest -q`, `uv run ruff format --check .`, `uv run ruff check .`, `uv run pyrefly check`.
+
 ## 2026-12-30 — Survey function review and tests
 
 - **Tool**: Claude Code

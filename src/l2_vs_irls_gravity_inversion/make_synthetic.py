@@ -3,7 +3,9 @@
 import numpy as np
 
 # discretize functionality
+from discretize import TensorMesh
 from discretize.utils import mkvc
+from numpy.typing import NDArray
 from simpeg.potential_fields import gravity
 
 
@@ -53,3 +55,27 @@ def make_survey(
     source_field = gravity.sources.SourceField(receiver_list=reciever_locations_list)
 
     return gravity.survey.Survey(source_field)
+
+
+def generate_tensor_mesh() -> tuple[TensorMesh, NDArray[np.bool_]]:
+    """
+    Generate the 25 m forward mesh and its active cells, for flat ground at z = 0 m.
+
+    Returns:
+        tuple: The tensor mesh, and a boolean array marking its active cells.
+    """
+    dh = 25.0
+
+    # core dimensions - 800 x 800, 400 m deep
+    # padding: 8 cells on each side and below, growing by 1.3x
+    hx = [(dh, 8, -1.3), (dh, 32), (dh, 8, 1.3)]
+    hy = [(dh, 8, -1.3), (dh, 32), (dh, 8, 1.3)]
+    hz = [(dh, 8, -1.3), (dh, 16)]
+
+    # "CCN" centres x and y on 0 and puts the top of the mesh at z = 0
+    mesh = TensorMesh([hx, hy, hz], "CCN")
+
+    # The ground is flat at the top of the mesh, so no cell is air
+    active_cells = np.ones(mesh.n_cells, dtype=bool)
+
+    return mesh, active_cells
