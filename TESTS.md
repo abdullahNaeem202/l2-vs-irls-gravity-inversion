@@ -36,6 +36,15 @@ All four must pass before committing (see `AGENTS.md`).
 | `tests/test_make_synthetic.py` | `test_create_block_model_rejects_wrong_mass` | Blocks whose mass the mesh cells cannot match (off the cell edges, or in the padding) raise `ValueError` |
 | `tests/test_make_synthetic.py` | `test_create_gradual_model_rejects_wrong_mass` | Gradual bodies in the padding or outside the mesh raise `ValueError` |
 | `tests/test_make_synthetic.py` | `test_create_empty_model_is_all_zeros` | The no-body model has one zero density per active cell |
+| `tests/test_make_synthetic.py` | `test_forward_simulation_uses_choclo_on_the_25_m_mesh` | Forward data comes from `Simulation3DIntegral` with `engine="choclo"` on the 25 m mesh |
+| `tests/test_make_synthetic.py` | `test_dense_body_gives_negative_gz_everywhere` | A dense body gives negative noise-free `gz` at every receiver |
+| `tests/test_make_synthetic.py` | `test_no_body_clean_data_is_exactly_zero` | With no body, noise-free `gz` is exactly zero |
+| `tests/test_make_synthetic.py` | `test_no_body_noisy_data_is_only_the_noise` | With no body, noisy data equals the noise drawn for that seed |
+| `tests/test_make_synthetic.py` | `test_add_gaussian_noise_has_requested_size` | Noise has the requested standard deviation and a mean near zero |
+| `tests/test_make_synthetic.py` | `test_same_seed_gives_identical_noisy_data` | The same seed, or the default seed, gives identical noisy data |
+| `tests/test_make_synthetic.py` | `test_different_seed_changes_only_the_noise` | Different seeds change the noisy data but not the noise-free data |
+| `tests/test_make_synthetic.py` | `test_add_gaussian_noise_rejects_invalid_noise` | Zero or negative noise raises `ValueError` |
+| `tests/test_make_synthetic.py` | `test_deeper_body_gives_smaller_and_broader_anomaly` | The same body placed deeper gives a smaller, broader `gz` anomaly |
 
 ## Manual Notebook Checks
 
@@ -113,9 +122,9 @@ IRLS bodies have sharper edges and better depths, but are about four times the t
 Tick each item and list its test(s) above once implemented.
 
 ### Physics invariants (`make_synthetic.py`)
-- [ ] Dense body produces a **negative** `gz` anomaly (Z positive upward)
-- [ ] Forward data simulated on `25 m` cells with `Simulation3DIntegral`, `engine="choclo"`
-- [ ] Noise generation is deterministic for a given seed
+- [x] Dense body produces a **negative** `gz` anomaly (Z positive upward)
+- [x] Forward data simulated on `25 m` cells with `Simulation3DIntegral`, `engine="choclo"`
+- [x] Noise generation is deterministic for a given seed
 
 ### Fair comparison (`invert.py`)
 - [ ] L2 and IRLS share identical data, mesh (`50 m`), noise (`0.01 mGal`), starting/reference model, optimizer (`ProjectedGNCG`), and bounds (`0`–`1.0 g/cc`); only regularization differs

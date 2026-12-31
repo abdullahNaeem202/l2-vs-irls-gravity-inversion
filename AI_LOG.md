@@ -2,6 +2,16 @@
 
 A record of work done with AI coding assistants on this project: what was asked, what was changed, and how it was verified. Newest entries first.
 
+## 2026-12-31 — Forward simulation, noise and physics tests
+
+- **Tool**: Claude Code
+- **Request**: Explain where to set the noise and its seed, give the seed a fixed default, and add tests for sign, no-body data, determinism and depth.
+- **Changes**:
+  - The author wrote `create_forward_simulation`. The assistant found that it needed a density map (`rhoMap`) to run and drafted `add_gaussian_noise`; the author added both.
+  - The assistant fixed an undefined variable in `add_gaussian_noise`, added `DEFAULT_SEED`, and tidied the docstrings.
+  - The assistant added nine tests, listed them in `TESTS.md`, and ticked the three physics invariant checks there.
+- **Verification**: `uv run pytest -q`, `uv run ruff format --check .`, `uv run ruff check .`, `uv run pyrefly check`. Compared simulated `gz` for one block with choclo's exact prism formula.
+
 ## 2026-12-31 — Empty model and survey step check
 
 - **Tool**: Claude Code

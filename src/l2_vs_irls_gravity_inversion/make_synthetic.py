@@ -2,7 +2,11 @@ import numpy as np
 from discretize import TensorMesh
 from discretize.utils import mkvc
 from numpy.typing import NDArray
+from simpeg import maps
 from simpeg.potential_fields import gravity
+
+# Any fixed number works, it just has to stay the same so results can be reproduced
+DEFAULT_SEED = 737
 
 
 def make_survey(
@@ -228,6 +232,29 @@ def create_gradual_model(
     return model
 
 
+def add_gaussian_noise(
+    gz_mgal: NDArray[np.float64], noise_mgal: float, seed: int = DEFAULT_SEED
+) -> NDArray[np.float64]:
+    """
+    Add repeatable Gaussian noise to the simulated gravity data.
+
+    Args:
+        gz_mgal: The (noise-free) gz data in units of mGal.
+        noise_mgal: The standard deviation of the Gaussian noise in mGal.
+        seed: The random seed. The same seed gives the same noise, so pass a different
+            one for each dataset.
+
+    Returns:
+        NDArray[np.float64]: The gravity data with Gaussian noise added.
+    """
+    if noise_mgal <= 0:
+        raise ValueError("noise_mgal must be positive.")
+
+    # A fresh generator per call, so the noise never depends on what ran before
+    rng = np.random.default_rng(seed)
+    return gz_mgal + rng.normal(loc=0.0, scale=noise_mgal, size=gz_mgal.shape)
+
+
 def create_empty_model(active_cells: NDArray[np.bool_]) -> NDArray[np.float64]:
     """
     Generate an all-zero density model for the no-body false-alarm runs.
@@ -239,3 +266,37 @@ def create_empty_model(active_cells: NDArray[np.bool_]) -> NDArray[np.float64]:
         NDArray[np.float64]: The density of each active cell in g/cc.
     """
     return np.zeros(int(active_cells.sum()), dtype=np.float64)
+
+
+def create_forward_simulation(
+    survey: gravity.survey.Survey,
+    mesh: TensorMesh,
+    active_cells: NDArray[np.bool_],
+    model: NDArray[np.float64],
+) -> NDArray[np.float64]:
+    """
+    Simulate noise-free gz data for a density model with the 3D integral formulation.
+
+    Args:
+        survey: The gravity survey.
+        mesh: The tensor mesh.
+        active_cells: A boolean array of active cells.
+        model: The density of each active cell in g/cc.
+
+    Returns:
+        NDArray[np.float64]: The noise-free gz at each receiver in mGal. Z is positive
+            upward, so a dense body gives negative values.
+    """
+    # Model values are already densities, so pass them straight through
+    density_map = maps.IdentityMap(nP=int(active_cells.sum()))
+
+    simulation = gravity.simulation.Simulation3DIntegral(
+        survey=survey,
+        mesh=mesh,
+        active_cells=active_cells,
+        rhoMap=density_map,
+        store_sensitivities="forward_only",
+        engine="choclo",
+    )
+
+    return simulation.dpred(model)

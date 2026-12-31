@@ -3,10 +3,14 @@
 import numpy as np
 import pytest
 from discretize.utils import active_from_xyz
+from numpy.typing import NDArray
+from simpeg.potential_fields import gravity
 
 from l2_vs_irls_gravity_inversion.make_synthetic import (
+    add_gaussian_noise,
     create_block_model,
     create_empty_model,
+    create_forward_simulation,
     create_gradual_model,
     generate_tensor_mesh,
     get_active_cells,
@@ -29,6 +33,29 @@ BODY_CENTER_XYZ = (50.0, -75.0, -200.0)
 BODY_SIZE_XYZ = (200.0, 150.0, 100.0)
 BODY_DENSITY_GCC = 0.4
 BODY_VOLUME_M3 = 200.0 * 150.0 * 100.0
+
+NOISE_MGAL = 0.01
+
+
+def simulate_block_gz(center_xyz: tuple[float, float, float]) -> NDArray[np.float64]:
+    """Simulate noise-free gz in mGal over VALID_GRID for the test block."""
+    mesh = generate_tensor_mesh()
+    active_cells = get_active_cells(mesh)
+    model = create_block_model(
+        mesh, active_cells, center_xyz, BODY_SIZE_XYZ, BODY_DENSITY_GCC
+    )
+    return create_forward_simulation(
+        make_survey(**VALID_GRID), mesh, active_cells, model
+    )
+
+
+def simulate_empty_gz() -> NDArray[np.float64]:
+    """Simulate noise-free gz in mGal over VALID_GRID with no body."""
+    mesh = generate_tensor_mesh()
+    active_cells = get_active_cells(mesh)
+    return create_forward_simulation(
+        make_survey(**VALID_GRID), mesh, active_cells, create_empty_model(active_cells)
+    )
 
 
 def test_make_survey_places_receivers_at_requested_spacing() -> None:
@@ -334,3 +361,93 @@ def test_create_empty_model_is_all_zeros() -> None:
     assert model.shape == (int(active_cells.sum()),)
     assert model.dtype == np.float64
     assert np.allclose(model, 0.0)
+
+
+def test_forward_simulation_uses_choclo_on_the_25_m_mesh(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    simulations = []
+    original_class = gravity.simulation.Simulation3DIntegral
+
+    # Keep a copy of the simulation as it is built, since the function returns only data.
+    def build_and_record(**kwargs: object) -> gravity.simulation.Simulation3DIntegral:
+        simulations.append(original_class(**kwargs))
+        return simulations[-1]
+
+    monkeypatch.setattr(gravity.simulation, "Simulation3DIntegral", build_and_record)
+    simulate_empty_gz()
+
+    assert len(simulations) == 1
+    assert simulations[0].engine == "choclo"
+    assert simulations[0].mesh.h[0].min() == pytest.approx(25.0)
+
+
+def test_dense_body_gives_negative_gz_everywhere() -> None:
+    clean_gz = simulate_block_gz(BODY_CENTER_XYZ)
+
+    # Z is positive upward, so extra mass below the receivers pulls gz negative.
+    assert clean_gz.shape == (21 * 9,)
+    assert np.all(clean_gz < 0.0)
+
+
+def test_no_body_clean_data_is_exactly_zero() -> None:
+    assert np.count_nonzero(simulate_empty_gz()) == 0
+
+
+def test_no_body_noisy_data_is_only_the_noise() -> None:
+    noisy_gz = add_gaussian_noise(simulate_empty_gz(), NOISE_MGAL, seed=1)
+
+    # Draw the same noise by hand: with no body there is nothing else in the data.
+    expected_noise = np.random.default_rng(1).normal(0.0, NOISE_MGAL, noisy_gz.size)
+    assert np.allclose(noisy_gz, expected_noise, rtol=0.0, atol=1e-12)
+
+
+def test_add_gaussian_noise_has_requested_size() -> None:
+    noise = add_gaussian_noise(np.zeros(100_000), NOISE_MGAL, seed=1)
+
+    # With this many samples, both land well within 2% of the noise level.
+    assert noise.std() == pytest.approx(NOISE_MGAL, rel=0.02)
+    assert noise.mean() == pytest.approx(0.0, abs=0.02 * NOISE_MGAL)
+
+
+def test_same_seed_gives_identical_noisy_data() -> None:
+    clean_gz = simulate_block_gz(BODY_CENTER_XYZ)
+
+    # Exact comparison on purpose: a repeat run must match to the last digit.
+    assert np.array_equal(
+        add_gaussian_noise(clean_gz, NOISE_MGAL, seed=1),
+        add_gaussian_noise(clean_gz, NOISE_MGAL, seed=1),
+    )
+    assert np.array_equal(
+        add_gaussian_noise(clean_gz, NOISE_MGAL),
+        add_gaussian_noise(clean_gz, NOISE_MGAL),
+    )
+
+
+def test_different_seed_changes_only_the_noise() -> None:
+    first_clean_gz = simulate_block_gz(BODY_CENTER_XYZ)
+    second_clean_gz = simulate_block_gz(BODY_CENTER_XYZ)
+    first_noisy_gz = add_gaussian_noise(first_clean_gz, NOISE_MGAL, seed=1)
+    second_noisy_gz = add_gaussian_noise(second_clean_gz, NOISE_MGAL, seed=2)
+
+    # Checked after adding noise, so this also catches noise leaking into the clean data.
+    assert np.array_equal(first_clean_gz, second_clean_gz)
+    assert not np.allclose(first_noisy_gz, second_noisy_gz)
+
+
+@pytest.mark.parametrize("noise_mgal", [0.0, -0.01])
+def test_add_gaussian_noise_rejects_invalid_noise(noise_mgal: float) -> None:
+    with pytest.raises(ValueError, match="must be positive"):
+        add_gaussian_noise(np.zeros(3), noise_mgal, seed=1)
+
+
+def test_deeper_body_gives_smaller_and_broader_anomaly() -> None:
+    shallow_gz = np.abs(simulate_block_gz((0.0, 0.0, -100.0)))
+    deep_gz = np.abs(simulate_block_gz((0.0, 0.0, -250.0)))
+
+    # Broader means more receivers see at least half of that body's own peak.
+    shallow_count = np.count_nonzero(shallow_gz >= shallow_gz.max() / 2)
+    deep_count = np.count_nonzero(deep_gz >= deep_gz.max() / 2)
+
+    assert deep_gz.max() < shallow_gz.max()
+    assert deep_count > shallow_count
