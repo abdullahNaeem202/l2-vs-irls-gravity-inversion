@@ -2,6 +2,18 @@
 
 A record of work done with AI coding assistants on this project: what was asked, what was changed, and how it was verified. Newest entries first.
 
+## 2026-12-30 — Block and gradual-edge density models
+
+- **Tool**: Claude Code
+- **Request**: Review the block model code in `make_synthetic.py` and help implement the block and gradual-edge model functions.
+- **Changes**:
+  - The author started `create_block_model` and changed `generate_tensor_mesh` to return only the mesh.
+  - The assistant completed `create_block_model`, added `create_gradual_model`, and moved the active cells into `get_active_cells`. A gradual body has the same total mass as a sharp block of the same size and density.
+  - The author then simplified the functions, replacing a per-axis loop in `_validate_body` with a single depth check.
+  - The assistant added `_validate_mass` to both models, because without the loop, bodies that did not fit the mesh cells were accepted with the wrong mass. It also moved the size, density and depth checks to the start of `create_block_model`.
+  - The assistant added tests, updated the mesh tests to match, and listed them in `TESTS.md`.
+- **Verification**: `uv run pytest -q`, `uv run ruff format --check .`, `uv run ruff check .`, `uv run pyrefly check`. Simulated both models once to confirm a dense body gives negative `gz`.
+
 ## 2026-12-30 — Forward mesh review and tests
 
 - **Tool**: Claude Code
@@ -17,8 +29,9 @@ A record of work done with AI coding assistants on this project: what was asked,
 - **Tool**: Claude Code
 - **Request**: Review `make_survey` in `make_synthetic.py`, write its tests, and fix the remaining failures.
 - **Changes**:
-  - Added `tests/test_make_synthetic.py` and listed its tests in `TESTS.md`.
-  - Fixed two bugs in `make_survey`: it rejected grids centred on zero, and it used the step size as the number of receivers. Added type hints.
+  - The author wrote `make_survey` and, after review, fixed an undefined receiver list, a single height used for all receivers, a missing height check, and a return annotation that stopped the file importing. The author also removed the unused seed and imports.
+  - The assistant fixed the two remaining bugs: `make_survey` rejected grids centred on zero, and it used the step size as the number of receivers. It also added type hints.
+  - The assistant added `tests/test_make_synthetic.py` and listed its tests in `TESTS.md`.
 - **Verification**: `uv run pytest -q`, `uv run ruff format --check .`, `uv run ruff check .`, `uv run pyrefly check`.
 
 ## 2026-12-30 — Inversion notebook results cross-check

@@ -24,7 +24,16 @@ All four must pass before committing (see `AGENTS.md`).
 | `tests/test_make_synthetic.py` | `test_generate_tensor_mesh_has_25_m_cells_throughout_core` | Core cells are 25 m across 800 m x 800 m and down to 400 m depth |
 | `tests/test_make_synthetic.py` | `test_generate_tensor_mesh_is_centred_with_top_at_ground` | Mesh is centred on x = y = 0 with its top at `z = 0` |
 | `tests/test_make_synthetic.py` | `test_generate_tensor_mesh_padding_grows_outward` | Padding grows by 1.3x at the sides and below, with none above the core |
-| `tests/test_make_synthetic.py` | `test_generate_tensor_mesh_active_cells_match_flat_ground` | Every cell is active, matching `active_from_xyz` for flat ground at `z = 0` |
+| `tests/test_make_synthetic.py` | `test_get_active_cells_matches_flat_ground` | Every cell is active, matching `active_from_xyz` for flat ground at `z = 0` |
+| `tests/test_make_synthetic.py` | `test_create_block_model_fills_only_the_block` | For a block aligned with cell edges: cells inside have its density, all others are zero, and the volume is exact |
+| `tests/test_make_synthetic.py` | `test_create_gradual_model_fades_linearly_across_each_face` | Density fades linearly across each face, and is half the peak at the face |
+| `tests/test_make_synthetic.py` | `test_create_gradual_model_has_same_mass_as_block` | For a body aligned with cell edges: total mass equals that of a sharp block of the same size and density |
+| `tests/test_make_synthetic.py` | `test_create_models_reject_invalid_body` | Bodies partly above ground, or with invalid size or density, raise `ValueError` |
+| `tests/test_make_synthetic.py` | `test_create_block_model_rejects_block_outside_mesh` | A block that covers no mesh cells raises `ValueError` |
+| `tests/test_make_synthetic.py` | `test_create_gradual_model_rejects_invalid_edge` | Edges that are zero, wider than the body, or reach the surface raise `ValueError` |
+| `tests/test_make_synthetic.py` | `test_create_block_model_reports_invalid_size` | A zero-width block raises an error about its size, not its position |
+| `tests/test_make_synthetic.py` | `test_create_block_model_rejects_wrong_mass` | Blocks whose mass the mesh cells cannot match (off the cell edges, or in the padding) raise `ValueError` |
+| `tests/test_make_synthetic.py` | `test_create_gradual_model_rejects_wrong_mass` | Gradual bodies in the padding or outside the mesh raise `ValueError` |
 
 ## Manual Notebook Checks
 
