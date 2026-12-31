@@ -43,7 +43,7 @@ All four must pass before committing (see `AGENTS.md`).
 | `tests/test_make_synthetic.py` | `test_add_gaussian_noise_has_requested_size` | Noise has the requested standard deviation and a mean near zero |
 | `tests/test_make_synthetic.py` | `test_same_seed_gives_identical_noisy_data` | The same seed, or the default seed, gives identical noisy data |
 | `tests/test_make_synthetic.py` | `test_different_seed_changes_only_the_noise` | Different seeds change the noisy data but not the noise-free data |
-| `tests/test_make_synthetic.py` | `test_add_gaussian_noise_rejects_invalid_noise` | Zero or negative noise raises `ValueError` |
+| `tests/test_make_synthetic.py` | `test_add_gaussian_noise_rejects_invalid_noise` | Zero, negative, `nan` or infinite noise raises `ValueError` |
 | `tests/test_make_synthetic.py` | `test_deeper_body_gives_smaller_and_broader_anomaly` | The same body placed deeper gives a smaller, broader `gz` anomaly |
 
 ## Manual Notebook Checks

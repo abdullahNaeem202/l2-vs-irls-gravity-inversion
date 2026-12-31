@@ -247,8 +247,9 @@ def add_gaussian_noise(
     Returns:
         NDArray[np.float64]: The gravity data with Gaussian noise added.
     """
-    if noise_mgal <= 0:
-        raise ValueError("noise_mgal must be positive.")
+    # nan slips past a plain <= 0 check and would turn all of the data into nan
+    if not np.isfinite(noise_mgal) or noise_mgal <= 0:
+        raise ValueError("noise_mgal must be positive and finite.")
 
     # A fresh generator per call, so the noise never depends on what ran before
     rng = np.random.default_rng(seed)

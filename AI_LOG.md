@@ -2,6 +2,41 @@
 
 A record of work done with AI coding assistants on this project: what was asked, what was changed, and how it was verified. Newest entries first.
 
+## 2026-12-31 — Signal-to-noise (SNR) planning notes and noise check fix
+
+- **Tool**: Claude Code
+- **Request**: Record the author's SNR note and what was found about it, and make `add_gaussian_noise` reject `nan` and infinite noise.
+- **Status**: Open. The author raised the SNR question after the forward simulation was working, and will decide on any changes before writing `invert.py`. Nothing below is implemented yet.
+- **Author's note**: Record peak `|clean gz| / 0.01` for every synthetic. If the practice bodies land near 1 to 2, recovery scores measure noise luck, not regularization. Body size, depth and density ranges must give peaks comfortably above the noise before settings are locked. Report the ratio, and don't tune it away silently.
+- **Findings** (planning numbers, not project results):
+  - The tutorial's peak of about 0.019 mGal says little about this project, because its bodies are much smaller than the ones planned here.
+  - Peak SNR for cubes centred under the survey, simulated with this repo's code (receivers 5 m high, 50 m apart, over 800 m x 800 m; noise `0.01 mGal`):
+
+    | Cube width | Centre depth | 0.1 g/cc | 0.2 g/cc | 0.4 g/cc | 0.8 g/cc |
+    | --- | --- | --- | --- | --- | --- |
+    | 50 m | 100 m | 0.8 | 1.5 | 3.0 | 6.0 |
+    | 50 m | 200 m | 0.2 | 0.4 | 0.8 | 1.6 |
+    | 50 m | 300 m | 0.1 | 0.2 | 0.4 | 0.7 |
+    | 100 m | 100 m | 5.8 | 11.5 | 23.0 | 46.1 |
+    | 100 m | 200 m | 1.6 | 3.2 | 6.3 | 12.7 |
+    | 100 m | 300 m | 0.7 | 1.4 | 2.9 | 5.7 |
+    | 200 m | 100 m | 32.9 | 65.8 | 131.5 | 263.0 |
+    | 200 m | 200 m | 12.0 | 24.1 | 48.2 | 96.3 |
+    | 200 m | 300 m | 5.7 | 11.3 | 22.7 | 45.3 |
+
+  - 50 m cubes are mostly too weak, and are only one inversion cell wide. 100 m cubes work when shallow or dense. 200 m cubes are above 5 at every setting tried.
+  - Peak SNR is a cautious measure: the inversion uses every receiver, so a peak SNR of 2 is risky rather than hopeless.
+  - Soft edges may not be recoverable: a 200 x 200 x 100 m body centred at 200 m depth has almost the same peak `gz` with 50 m gradual edges as with sharp ones (within 0.02%).
+- **Assistant's suggestions, for the author to decide**:
+  - Set a minimum peak SNR before running any inversion, and commit it with the locked settings. At least 5 was suggested; this is a judgement call, not a standard.
+  - Apply the same rule to practice and hidden bodies using clean data only, and never drop a body after seeing how well it was recovered.
+  - Cover a range of about 5 to 50, to show where trust in the result breaks down.
+  - Save the peak SNR in every run JSON, and report it with the scores and the number of bodies the rule rejected.
+  - Add a small `calculate_peak_snr(clean_gz, noise_mgal)` function with a test.
+  - Describe the chosen rule under "Experiment Design" in `README.md`, and leave "Results" empty until the hidden test set has run.
+- **Changes**: `add_gaussian_noise` now rejects `nan` and infinite noise, with two new test cases.
+- **Verification**: `uv run pytest -q`, `uv run ruff format --check .`, `uv run ruff check .`, `uv run pyrefly check`.
+
 ## 2026-12-31 — Forward simulation, noise and physics tests
 
 - **Tool**: Claude Code

@@ -435,7 +435,7 @@ def test_different_seed_changes_only_the_noise() -> None:
     assert not np.allclose(first_noisy_gz, second_noisy_gz)
 
 
-@pytest.mark.parametrize("noise_mgal", [0.0, -0.01])
+@pytest.mark.parametrize("noise_mgal", [0.0, -0.01, np.nan, np.inf])
 def test_add_gaussian_noise_rejects_invalid_noise(noise_mgal: float) -> None:
     with pytest.raises(ValueError, match="must be positive"):
         add_gaussian_noise(np.zeros(3), noise_mgal, seed=1)
