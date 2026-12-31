@@ -21,6 +21,7 @@ All four must pass before committing (see `AGENTS.md`).
 | `tests/test_make_synthetic.py` | `test_make_survey_puts_all_receivers_at_positive_height` | Every receiver sits at `z = +height_m` (Z positive upward) |
 | `tests/test_make_synthetic.py` | `test_make_survey_measures_only_gz` | The survey records the `gz` component only |
 | `tests/test_make_synthetic.py` | `test_make_survey_rejects_invalid_input` | Reversed or empty limits and non-positive steps or height raise `ValueError` |
+| `tests/test_make_synthetic.py` | `test_make_survey_rejects_uneven_step` | An x or y range that is not a whole number of steps raises `ValueError` |
 | `tests/test_make_synthetic.py` | `test_generate_tensor_mesh_has_25_m_cells_throughout_core` | Core cells are 25 m across 800 m x 800 m and down to 400 m depth |
 | `tests/test_make_synthetic.py` | `test_generate_tensor_mesh_is_centred_with_top_at_ground` | Mesh is centred on x = y = 0 with its top at `z = 0` |
 | `tests/test_make_synthetic.py` | `test_generate_tensor_mesh_padding_grows_outward` | Padding grows by 1.3x at the sides and below, with none above the core |
@@ -34,6 +35,7 @@ All four must pass before committing (see `AGENTS.md`).
 | `tests/test_make_synthetic.py` | `test_create_block_model_reports_invalid_size` | A zero-width block raises an error about its size, not its position |
 | `tests/test_make_synthetic.py` | `test_create_block_model_rejects_wrong_mass` | Blocks whose mass the mesh cells cannot match (off the cell edges, or in the padding) raise `ValueError` |
 | `tests/test_make_synthetic.py` | `test_create_gradual_model_rejects_wrong_mass` | Gradual bodies in the padding or outside the mesh raise `ValueError` |
+| `tests/test_make_synthetic.py` | `test_create_empty_model_is_all_zeros` | The no-body model has one zero density per active cell |
 
 ## Manual Notebook Checks
 

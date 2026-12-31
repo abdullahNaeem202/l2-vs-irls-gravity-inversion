@@ -14,6 +14,14 @@ How code should be written and structured throughout this project. The goal is t
 - Use `UPPER_SNAKE_CASE` for constants
 - Function names should say what the function does and returns, e.g., `calculate_gradient` or `run_simulation`, `is_/has_` for booleans.
 
+## Inline Comments 
+- Write short # comments inside function bodies, in the same way a teammate would leave read notes for someone else working on the same project. Someone new to Python or the physics interpretation of simPEG should be able to skim the comments and follow along with the code. 
+- Put a **one-line** comment above any line or block of code that is not obvious from the code itself: this could be a formula, magic value, units, workarounds/ordering requirements. 
+- Put a **one-line** summary above groups of lines that do one step together and are grouped. 
+- Keep the length of each comment to one line in plain English, and say specifically *why* or *what this step is for*, in the same way a person would talk, not the way a spec or a textbook would read. 
+- Do not include multi-line paragraph comments, and ASCII diagrams in code. If the explanation needs more than one line, it belongs in `AGENTS.md` (not in the source code). 
+- Do not verbosely explain code that already reads itself clearly or put a comment on every single line of code. 
+
 ## Type Annotations
 
 - Annotate all function parameters and return types in `src/` (including return type `-> None`). Skip redundant annotations on obvious local variables.
@@ -42,3 +50,17 @@ How code should be written and structured throughout this project. The goal is t
 - Use `pytest.approx` or `np.allclose` for floating-point comparisons, never exact `==`.
 - Keep unit tests fast (small meshes or mocked I/O) so `uv run pytest -q` runs in seconds; mark slow end-to-end inversion tests with `@pytest.mark.slow` if needed.
 - Every bug fix or new feature should add or update a test, and `uv run pytest -q` must pass (with `TESTS.md` updated as milestones are completed) before committing.
+- tests are typed code too: use `assert()` to narrow optional types rather than adding `# pyrefly: ignore` comments.
+
+## Sources
+
+- [PEP 8 — Style Guide for Python Code](https://peps.python.org/pep-0008/) (python.org)
+- [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html) (Google)
+- [Python `typing` Documentation (PEPs 484, 585, 604)](https://docs.python.org/3/library/typing.html) (python.org)
+- [Ruff Documentation](https://docs.astral.sh/ruff/) (Astral)
+- [Pyrefly Documentation](https://pyrefly.org/en/docs/) (Meta)
+- [NumPy Typing (`numpy.typing`)](https://numpy.org/doc/stable/reference/typing.html) (NumPy)
+- [NumPy Random Generator](https://numpy.org/doc/stable/reference/random/generator.html) (NumPy)
+- [pytest Documentation](https://docs.pytest.org/en/stable/) (pytest)
+- [SimPEG Documentation](https://docs.simpeg.xyz/) (SimPEG)
+- [SimPEG User Tutorials](https://simpeg.xyz/user-tutorials/) (SimPEG)

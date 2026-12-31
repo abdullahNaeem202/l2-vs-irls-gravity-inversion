@@ -6,14 +6,14 @@ from discretize.utils import active_from_xyz
 
 from l2_vs_irls_gravity_inversion.make_synthetic import (
     create_block_model,
+    create_empty_model,
     create_gradual_model,
     generate_tensor_mesh,
     get_active_cells,
     make_survey,
 )
 
-# Centred on the origin, with different x and y sizes and spacings so that
-# swapped axes are caught.
+# Different x and y sizes and spacings, so that swapped axes are caught.
 VALID_GRID: dict[str, float] = {
     "x_min": -500.0,
     "x_max": 500.0,
@@ -80,11 +80,24 @@ def test_make_survey_rejects_invalid_input(invalid_input: dict[str, float]) -> N
         make_survey(**(VALID_GRID | invalid_input))
 
 
+@pytest.mark.parametrize(
+    "uneven_step",
+    [
+        {"x_step": 30.0},  # 1000 m does not divide into 30 m steps
+        {"y_step": 300.0},  # 800 m does not divide into 300 m steps
+    ],
+)
+def test_make_survey_rejects_uneven_step(uneven_step: dict[str, float]) -> None:
+    with pytest.raises(ValueError, match="exact multiples"):
+        make_survey(**(VALID_GRID | uneven_step))
+
+
 def test_generate_tensor_mesh_has_25_m_cells_throughout_core() -> None:
     mesh = generate_tensor_mesh()
 
     # Core: 800 m x 800 m centred on the origin, from the surface to 400 m depth.
     core_edges = np.arange(-400.0, 401.0, 25.0)
+    # The 0.1 m slack below keeps the core's own edges despite float rounding.
     x_edges, y_edges, z_edges = (np.unique(mesh.nodes[:, axis]) for axis in range(3))
 
     assert np.allclose(x_edges[np.abs(x_edges) < 400.1], core_edges)
@@ -103,6 +116,7 @@ def test_generate_tensor_mesh_is_centred_with_top_at_ground() -> None:
 def test_generate_tensor_mesh_padding_grows_outward() -> None:
     mesh = generate_tensor_mesh()
 
+    # Eight padding cells, each 1.3x wider than the one before.
     padding_widths = 25.0 * 1.3 ** np.arange(1, 9)
     for widths in (mesh.h[0], mesh.h[1]):
         assert np.allclose(widths[:8], padding_widths[::-1])
@@ -132,6 +146,8 @@ def test_create_block_model_fills_only_the_block() -> None:
     model = create_block_model(
         mesh, get_active_cells(mesh), BODY_CENTER_XYZ, BODY_SIZE_XYZ, BODY_DENSITY_GCC
     )
+
+    # Block faces worked out by hand from the centre and size: centre +/- half the size.
     x, y, z = mesh.cell_centers.T
     is_inside = (
         (x > -50.0)
@@ -164,6 +180,7 @@ def test_create_gradual_model_fades_linearly_across_each_face() -> None:
         others = [other for other in range(3) if other != axis]
         # Cells beside the centre line, where the other two axes have not faded.
         is_on_line = np.all(np.abs(offset[:, others]) < 13.0, axis=1)
+        # Distance from the upper face in m: negative is inside, positive is outside.
         from_face = offset[:, axis] - BODY_SIZE_XYZ[axis] / 2
         for distance, fraction in [
             (-37.5, 1.0),
@@ -307,3 +324,13 @@ def test_create_gradual_model_rejects_wrong_mass(center_x: float) -> None:
             0.4,
             edge_width_m=50.0,
         )
+
+
+def test_create_empty_model_is_all_zeros() -> None:
+    mesh = generate_tensor_mesh()
+    active_cells = get_active_cells(mesh)
+    model = create_empty_model(active_cells)
+
+    assert model.shape == (int(active_cells.sum()),)
+    assert model.dtype == np.float64
+    assert np.allclose(model, 0.0)

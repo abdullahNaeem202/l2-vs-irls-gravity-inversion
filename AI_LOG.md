@@ -2,6 +2,25 @@
 
 A record of work done with AI coding assistants on this project: what was asked, what was changed, and how it was verified. Newest entries first.
 
+## 2026-12-31 — Empty model and survey step check
+
+- **Tool**: Claude Code
+- **Request**: Review the new `create_empty_model` and its test, review the changes to `make_survey`, and add a test for its new step check.
+- **Changes**:
+  - The author added `create_empty_model` for the no-body false-alarm runs, with a test, and made `make_survey` reject ranges that are not a whole number of steps.
+  - The assistant restored the `height_m <= 0` check, because the edited `height_m > 0` rejected every valid height. It also fixed a missing import and an undefined variable in the new test, and an error message typo.
+  - The assistant added `test_make_survey_rejects_uneven_step` and listed both new tests in `TESTS.md`.
+- **Verification**: `uv run pytest -q`, `uv run ruff format --check .`, `uv run ruff check .`, `uv run pyrefly check`.
+
+## 2026-12-31 — Inline comments to match updated guidelines
+
+- **Tool**: Claude Code
+- **Request**: Check the source code against the author's new inline comment rules in `CODING_GUIDELINES.md` and add comments where needed.
+- **Changes**:
+  - The author added the inline comment rules to `CODING_GUIDELINES.md` and mesh alignment notes to two docstrings.
+  - The assistant added one-line comments to `make_synthetic.py` and `tests/test_make_synthetic.py`, shortened multi-line comments to one line, and removed two import comments. No code logic changed.
+- **Verification**: Confirmed the parsed code is the same before and after, ignoring docstrings. `uv run pytest -q`, `uv run ruff format --check .`, `uv run ruff check .`, `uv run pyrefly check`.
+
 ## 2026-12-30 — Block and gradual-edge density models
 
 - **Tool**: Claude Code

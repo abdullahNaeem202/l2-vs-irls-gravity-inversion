@@ -1,8 +1,4 @@
-# import simPEG Functionality
-
 import numpy as np
-
-# discretize functionality
 from discretize import TensorMesh
 from discretize.utils import mkvc
 from numpy.typing import NDArray
@@ -39,20 +35,38 @@ def make_survey(
     if x_step <= 0 or y_step <= 0 or height_m <= 0:
         raise ValueError("x_step and y_step and height_m must be positive.")
 
-    n_x = round((x_max - x_min) / x_step) + 1
-    n_y = round((y_max - y_min) / y_step) + 1
+    nx_steps = (x_max - x_min) / x_step
+    ny_steps = (y_max - y_min) / y_step
+
+    # Compare with isclose because decimal steps like 0.1 m rarely divide exactly
+    if not (
+        np.isclose(nx_steps, round(nx_steps)) and np.isclose(ny_steps, round(ny_steps))
+    ):
+        raise ValueError(
+            "The x and y ranges must be exact multiples of x_step and y_step."
+        )
+
+    # +1 because both ends of the line get a receiver
+    n_x = round(nx_steps) + 1
+    n_y = round(ny_steps) + 1
     x_loc = np.linspace(x_min, x_max, n_x)
     y_loc = np.linspace(y_min, y_max, n_y)
+
+    # Pair every x with every y, then flatten to one row per receiver (x changes fastest)
     x_loc, y_loc = np.meshgrid(x_loc, y_loc)
     x_loc, y_loc = mkvc(x_loc.T), mkvc(y_loc.T)
+
+    # Ground is flat at z = 0 m and z points up, so every receiver sits at +height_m
     z = np.full(x_loc.shape, 0 + height_m)
 
+    # Only measure gz, the vertical pull of gravity, since that is all this project uses
     receiver_locations = gravity.receivers.Point(
         np.c_[x_loc, y_loc, z], components="gz"
     )
-    reciever_locations_list = [receiver_locations]
+    receiver_locations_list = [receiver_locations]
 
-    source_field = gravity.sources.SourceField(receiver_list=reciever_locations_list)
+    # Gravity has no transmitter, but SimPEG still wants a source to hold the receivers
+    source_field = gravity.sources.SourceField(receiver_list=receiver_locations_list)
 
     return gravity.survey.Survey(source_field)
 
@@ -64,10 +78,10 @@ def generate_tensor_mesh() -> TensorMesh:
     Returns:
         TensorMesh: The tensor mesh.
     """
+    # Cell width in m, kept finer than the 50 m inversion mesh so the test stays fair
     dh = 25.0
 
-    # core dimensions - 800 x 800, 400 m deep
-    # padding: 8 cells on each side and below, growing by 1.3x
+    # 800 x 800 x 400 m core, plus 8 padding cells per side (none on top) growing 1.3x
     hx = [(dh, 8, -1.3), (dh, 32), (dh, 8, 1.3)]
     hy = [(dh, 8, -1.3), (dh, 32), (dh, 8, 1.3)]
     hz = [(dh, 8, -1.3), (dh, 16)]
@@ -101,9 +115,11 @@ def _validate_body(
     if min(size_xyz) <= 0:
         raise ValueError("size_xyz values must be positive.")
 
+    # The inversion is capped at 1.0 g/cc, so it could never recover anything denser
     if not 0 < density_gcc <= 1.0:
         raise ValueError("density_gcc must be above 0 and at most 1.0 g/cc.")
 
+    # A faded edge sticks out half its width past the face, so count that in the top too
     if center_xyz[2] + (size_xyz[2] + edge_width_m) / 2 > 0:
         raise ValueError("Body must lie completely below z = 0 m.")
 
@@ -116,6 +132,7 @@ def _validate_mass(
     density_gcc: float,
 ) -> None:
     """Raise ValueError if the mesh cells do not reproduce the body's total mass."""
+    # g/cc times m^3 gives tonnes, so compare the mass in the cells to density x volume
     mass = (model * mesh.cell_volumes[active_cells]).sum()
     if not np.isclose(mass, density_gcc * np.prod(size_xyz)):
         raise ValueError("Body must line up with cell edges inside the mesh core.")
@@ -130,6 +147,7 @@ def create_block_model(
 ) -> NDArray[np.float64]:
     """
     Generate a density model of one sharp-edged block in a zero background.
+    Note that faces must align to the 25m core grid.
 
     Args:
         mesh: The tensor mesh.
@@ -144,13 +162,16 @@ def create_block_model(
     """
     _validate_body(center_xyz, size_xyz, density_gcc)
 
+    # How far each cell centre is from the block centre, separately along x, y and z
     distance = np.abs(mesh.cell_centers[active_cells] - np.array(center_xyz))
 
+    # A cell is in the block only if it is within half the width on all three axes
     ind_block = np.all(distance < np.array(size_xyz) / 2, axis=1)
 
     if not ind_block.any():
         raise ValueError("Block must be inside the mesh.")
 
+    # Start with zero density everywhere, then fill in just the block
     model = np.zeros(int(active_cells.sum()))
     model[ind_block] = density_gcc
 
@@ -169,6 +190,7 @@ def create_gradual_model(
 ) -> NDArray[np.float64]:
     """
     Generate a density model of one block whose density fades out at its edges.
+    Note that faces must align with the 25m core grid.
 
     Across each face, density falls linearly from density_gcc to zero over
     edge_width_m, and is half of density_gcc at the face itself. The body therefore
@@ -192,12 +214,28 @@ def create_gradual_model(
 
     _validate_body(center_xyz, size_xyz, density_gcc, edge_width_m)
 
+    # How far each cell centre is from the body centre, separately along x, y and z
     distance = np.abs(mesh.cell_centers[active_cells] - np.array(center_xyz))
 
+    # Fraction of full density per axis: 1 well inside, 0.5 at the face, 0 well outside
     taper = np.clip(0.5 + (np.array(size_xyz) / 2 - distance) / edge_width_m, 0.0, 1.0)
 
+    # Multiply the three fractions so density also fades around edges and corners
     model = density_gcc * np.prod(taper, axis=1)
 
     _validate_mass(mesh, active_cells, model, size_xyz, density_gcc)
 
     return model
+
+
+def create_empty_model(active_cells: NDArray[np.bool_]) -> NDArray[np.float64]:
+    """
+    Generate an all-zero density model for the no-body false-alarm runs.
+
+    Args:
+        active_cells: A boolean array of active cells.
+
+    Returns:
+        NDArray[np.float64]: The density of each active cell in g/cc.
+    """
+    return np.zeros(int(active_cells.sum()), dtype=np.float64)
