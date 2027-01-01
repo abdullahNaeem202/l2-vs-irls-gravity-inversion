@@ -1,0 +1,10 @@
+# AGENTS.md is read automatically, so only the extra rules file is listed
+knowledge_base:
+  code_guidelines:
+    filePatterns:
+      - CODING_GUIDELINES.md
+
+# Tutorial notebooks are reference copies, not project code
+reviews:
+  path_filters:
+    - "!notebooks/**/*.ipynb"

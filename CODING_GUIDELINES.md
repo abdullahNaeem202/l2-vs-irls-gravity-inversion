@@ -52,6 +52,17 @@ How code should be written and structured throughout this project. The goal is t
 - Every bug fix or new feature should add or update a test, and `uv run pytest -q` must pass (with `TESTS.md` updated as milestones are completed) before committing.
 - tests are typed code too: use `assert()` to narrow optional types rather than adding `# pyrefly: ignore` comments.
 
+## Pull Requests and Code Review
+
+The author will be using `CodeRabbit` for code review in this project. This means that the full workflow will be as follows: 
+
+`Assistant code -> tests are verified -> CI gates with Actions -> External Reviewer -> **author makes the final decision**.`
+
+- keep each PR small and to one change, say exactly what changed, why the change was needed, and how it was verified. 
+- Read your own diff before asking for a review. 
+- *Fixes*: The AI assistant can fix a review comment made by `CodeRabbit` or mention to the author the reason for not implementing it. Never ignore any fixes silently. 
+- Add a test when a review (`CodeRabbit` or author) finds a real bug. 
+
 ## Sources
 
 - [PEP 8 — Style Guide for Python Code](https://peps.python.org/pep-0008/) (python.org)
@@ -64,3 +75,4 @@ How code should be written and structured throughout this project. The goal is t
 - [pytest Documentation](https://docs.pytest.org/en/stable/) (pytest)
 - [SimPEG Documentation](https://docs.simpeg.xyz/) (SimPEG)
 - [SimPEG User Tutorials](https://simpeg.xyz/user-tutorials/) (SimPEG)
+- [CodeRabbit](https://www.coderabbit.ai)

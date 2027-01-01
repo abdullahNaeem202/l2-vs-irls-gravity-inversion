@@ -120,3 +120,13 @@ The main project question is: "When a gravity inversion shows a buried target, h
   - `uv run pyrefly check` — run static type checker
   - `uv run pytest -q` — run the test suite
   - `uv run jupyter lab` — launch notebooks
+
+## Code Reviews 
+
+- **DO NOT** push code directly to `main`. Instead work on a branch and open a pull request. Branch names should concretely and efficiently describe the main task that was completed (eg. `inversion-l2-irls`). 
+- Merge **only** when all 4 checks pass and every `CodeRabbit` comment is fixed or answered. 
+- Treat the comments made by `CodeRabbit` as suggestions. **The author should always make the final decision and the rules laid out in this file win any conflict**. 
+- **DO NOT** change physics, fair-comparison rules, or locked settings just because a review comment mentions it. flag it to the author first. 
+- The commit that locks the settings must be reviewed and merged before the hidden set is run. 
+- **NOTE**: These rules apply to all work after `invert.py` (commit `f0f28da`), up to the finish of release 1 and for future work. 
+
