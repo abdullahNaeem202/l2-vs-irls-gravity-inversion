@@ -2,6 +2,36 @@
 
 A record of work done with AI coding assistants on this project: what was asked, what was changed, and how it was verified. Newest entries first.
 
+## 2027-01-01 — Tests for `invert.py`
+
+- **Tool**: Claude Code
+- **Request**: Verify the code, the new README limitation and any open notes, and add tests for `invert.py` that cover the main checks in `TESTS.md`.
+- **Changes**:
+  - The author added a limitation to `README.md` for the underestimated-noise runs. The assistant reworded it to say it is based on early trial runs, and updated the README to show that `invert.py` is built.
+  - The assistant added `tests/test_invert.py`, listed its tests in `TESTS.md`, and ticked the checks they cover. Saving `irls_started` to run JSON files, and the sensitivity weighting comparison, are not built yet and stay unticked.
+  - The author added a `pytest` filter to `pyproject.toml` for a harmless Numba warning about Python's hash method, which the project does not rely on.
+- **Still open**: the questions listed under "Experiment settings decided before `invert.py`", and the settings to tune on the practice bodies (25-cycle limit, `alpha` values, `beta0_ratio`, `f_min_change`, padding).
+- **Verification**: Broke a copy of `invert.py` in six ways to confirm that the tests catch unfair or wrong behaviour. `uv run pytest -q`, `uv run ruff format --check .`, `uv run ruff check .`, `uv run pyrefly check`.
+
+## 2026-12-31 — First version of `invert.py`
+
+- **Tool**: Claude Code
+- **Request**: Review the author's `invert.py` template, explain how to change only the regularization between L2 and IRLS, and complete the code.
+- **Changes**:
+  - The author started `invert.py`: the 50 m inversion mesh, the `make_regularization` and `run_inversion` structure, and the first draft of the simulation setup. The author then asked the assistant to clarify the design and help fix and finish the code.
+  - The author's fair-comparison notes (same mesh, data, bounds, optimizer, starting model and stopping rule) corrected the assistant's first draft, which gave L2 its own stopping rule.
+  - The assistant completed `make_regularization` and `run_inversion`. Both methods now use the same `Sparse` regularization and stopping rule, and only the norms differ.
+  - The assistant added input checks and an `InversionResult` that records `irls_started`, the stop reason and the misfit.
+- **Checks** (trial runs on untuned settings, not project results):
+  - L2 and IRLS reached an identical model at the end of their shared smooth stage for three test blocks.
+  - A starting model of exactly 0 g/cc never moved off the lower bound, so the starting model is `1e-6`.
+  - Total mass was often well above the true value for both methods, with some of it placed too deep. To look at during tuning, starting with the deep padding cells.
+- **Author's review**: Confirmed `misfit_over_noise` as the RMS residual divided by the assumed noise, and that it should not be held to the `0.8–1.1` target in the underestimated-noise runs. The 25-cycle limit, `alpha` values, `beta0_ratio` and `f_min_change` must be settled on the practice bodies before the lock. Suggested trying 4 to 6 padding cells if runs are slow, and a test that the inversion mesh core has 50 m cells.
+- **Changes after review**: The assistant simplified `_get_stop_reason`, added comments to the input checks, and fixed the assumed noise at `0.01 mGal` instead of taking it as an argument. Results for one test block were identical before and after.
+- **Underestimated-noise finding**: The underestimated-noise test may not compare the methods. In trial no-body runs (3 seeds each at true noise of 0.015 and 0.02 mGal), neither method could fit the data to the assumed noise, so IRLS never entered its sparse stage and gave the same result as L2. All 6 datasets gave false alarms (peaks of 0.047 to 0.105 g/cc), with `misfit_over_noise` of 1.24 to 1.89. At the correct noise, all 3 seeds stayed below 0.01 g/cc for both methods.
+- **Status**: Reviewed by the author. Tests were added in the next entry above.
+- **Verification**: `uv run pytest -q` (existing tests only), `uv run ruff format --check .`, `uv run ruff check .`, `uv run pyrefly check`.
+
 ## 2026-12-31 — Shorter README and separate notebook observations
 
 - **Tool**: Claude Code

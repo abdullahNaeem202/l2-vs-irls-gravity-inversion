@@ -30,7 +30,7 @@ A **false alarm** is when an inversion shows a body that isn't really there.
 ## How the Project Works
 
 1. **Make the data** (`make_synthetic.py`, built): place a body of known size, depth, and density underground, simulate the surface readings, and add random noise.
-2. **Invert the data** (`invert.py`, next): run L2 and IRLS on exactly the same readings and save every run.
+2. **Invert the data** (`invert.py`, built but not yet tuned): run L2 and IRLS on exactly the same readings and save every run.
 3. **Score the results** (`score.py`, planned): compare each recovered body with the true one on depth, size, density, and position, and count the false alarms.
 4. **Explain the results** (planned): use a language model to write readable summaries of saved runs. All reported numbers come from the Python code, never from the language model.
 
@@ -85,7 +85,7 @@ uv run jupyter lab
 
 ## Layout
 
-- **`src/l2_vs_irls_gravity_inversion/`** - The project's code. So far this is `make_synthetic.py`, which creates the synthetic data.
+- **`src/l2_vs_irls_gravity_inversion/`** - The project's code. So far this is `make_synthetic.py`, which creates the synthetic data, and `invert.py`, which runs the L2 and IRLS inversions.
 - **`tests/`** - Automated checks that must pass before results are trusted.
 - **`notebooks/`** - SimPEG tutorial notebooks used for learning. My own runs of them are in `working/`, and my notes are in `OBSERVATIONS.md`.
 - **`TESTS.md`** - What each test checks, and which checks are still to come.
@@ -103,3 +103,4 @@ I first worked through SimPEG's tutorial notebooks to get a sense of how the met
 - **Synthetic data only**: Results come from simple, computer-made bodies, not field surveys. Real ground is more complicated.
 - **Surface gravity only**: The size of the errors found here does not carry over directly to other geophysical methods, such as gravity gradiometry, magnetics, or muon tomography.
 - **Edge sharpness is hard to recover**: At this noise level, sharp and gradual edges can give almost identical surface readings. If IRLS shows sharper edges than L2 on a gradual body, that comes from its preference for blocky shapes, not from the data, so read edge-dependent scores such as width with care.
+- **Underestimated noise runs may not separate the methods**: In early trial runs with real noise 1.5x and 2x larger than assumed, neither method could fit the data. IRLS never reached its sparse stage, so it gave the same model as L2, and both showed false alarms. These runs show what happens when noise is underestimated, not which method handles it better.

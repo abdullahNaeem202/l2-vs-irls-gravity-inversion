@@ -45,6 +45,20 @@ All four must pass before committing (see `AGENTS.md`).
 | `tests/test_make_synthetic.py` | `test_different_seed_changes_only_the_noise` | Different seeds change the noisy data but not the noise-free data |
 | `tests/test_make_synthetic.py` | `test_add_gaussian_noise_rejects_invalid_noise` | Zero, negative, `nan` or infinite noise raises `ValueError` |
 | `tests/test_make_synthetic.py` | `test_deeper_body_gives_smaller_and_broader_anomaly` | The same body placed deeper gives a smaller, broader `gz` anomaly |
+| `tests/test_invert.py` | `test_inversion_mesh_has_50_m_cells_over_the_forward_core` | Inversion core cells are 50 m, covering the same 800 m x 800 m x 400 m as the forward mesh |
+| `tests/test_invert.py` | `test_make_regularization_uses_norms_for_method` | L2 uses norms `[2, 2, 2, 2]` and IRLS uses `[0, 1, 1, 1]` |
+| `tests/test_invert.py` | `test_make_regularization_differs_only_in_norms` | Every other regularization setting is the same for both methods |
+| `tests/test_invert.py` | `test_make_regularization_rejects_unknown_method` | A method other than `l2` or `irls` raises `ValueError` |
+| `tests/test_invert.py` | `test_run_inversion_rejects_invalid_data` | The wrong number of readings, or `nan` or infinite readings, raise `ValueError` |
+| `tests/test_invert.py` | `test_run_inversion_uses_the_agreed_setup` | Each run really uses the same data, 50 m mesh, `0.01 mGal` noise, `ProjectedGNCG`, bounds of 0 to 1.0 g/cc, and starting and reference models |
+| `tests/test_invert.py` | `test_both_methods_use_the_same_optimizer_and_directives` | Optimizer settings, directives and the stopping rule are the same for both methods |
+| `tests/test_invert.py` | `test_both_methods_share_an_identical_smooth_stage` | L2 and IRLS reach exactly the same model before IRLS turns sparse |
+| `tests/test_invert.py` | `test_irls_started_is_true_only_for_the_sparse_run` | `irls_started` is true for IRLS and false for L2, and the final models differ |
+| `tests/test_invert.py` | `test_irls_started_is_false_when_data_is_never_fitted` | An IRLS run that never leaves its smooth stage reports `irls_started` as false |
+| `tests/test_invert.py` | `test_run_inversion_recovers_a_plausible_block` | Densities stay within bounds, and the densest cell is over the block |
+| `tests/test_invert.py` | `test_misfit_over_noise_matches_simpeg` | `misfit_over_noise` matches SimPEG's own misfit, and is within 0.8 to 1.1 |
+| `tests/test_invert.py` | `test_run_inversion_is_repeatable` | Repeating a run gives exactly the same model |
+| `tests/test_invert.py` | `test_get_stop_reason` | Each way an inversion can end gives the right stop reason |
 
 ## Manual Notebook Checks
 
@@ -108,9 +122,10 @@ Tick each item and list its test(s) above once implemented.
 - [x] Noise generation is deterministic for a given seed
 
 ### Fair comparison (`invert.py`)
-- [ ] L2 and IRLS share identical data, mesh (`50 m`), noise (`0.01 mGal`), starting/reference model, optimizer (`ProjectedGNCG`), and bounds (`0`–`1.0 g/cc`); only regularization differs
-- [ ] IRLS norms are `[0, 1, 1, 1]`
-- [ ] `irls_started` is recorded accurately on every run JSON
+- [x] L2 and IRLS share identical data, mesh (`50 m`), noise (`0.01 mGal`), starting/reference model, optimizer (`ProjectedGNCG`), and bounds (`0`–`1.0 g/cc`); only regularization differs
+- [x] IRLS norms are `[0, 1, 1, 1]`
+- [x] `irls_started` is accurate on every `InversionResult`
+- [ ] `irls_started` is saved in every run JSON
 - [ ] Sensitivity weighting on/off differs only by `UpdateSensitivityWeights`
 
 ### Experiment settings (see "Experiment Design & Locking" in `AGENTS.md`)

@@ -40,3 +40,9 @@ extend-exclude = [
 
 [tool.pyrefly]
 project-includes = ["src", "tests"]
+
+[tool.pytest.ini_options]
+filterwarnings = [
+    # Numba does not support this Python build's hash method, which we never rely on
+    "ignore:FNV hashing is not implemented in Numba:UserWarning",
+]
