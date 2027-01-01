@@ -2,11 +2,39 @@
 
 A record of work done with AI coding assistants on this project: what was asked, what was changed, and how it was verified. Newest entries first.
 
+## 2026-12-31 — Shorter README and separate notebook observations
+
+- **Tool**: Claude Code
+- **Request**: Shorten the run instructions and the edge-sharpness limitation in `README.md`, and check all pending changes.
+- **Changes**:
+  - The author moved the tutorial observations from `README.md`, and the L2 vs IRLS table from `TESTS.md`, into the new `notebooks/OBSERVATIONS.md`, and removed a repeated SNR bullet and the "Reporting" and "Random seeds" settings rows from the README (both rules stay in `AGENTS.md`).
+  - The assistant shortened the two README sections, and fixed headings and references between the files after the move.
+- **Verification**: Confirmed the moved table is unchanged. `uv run pytest -q`, `uv run ruff format --check .`, `uv run ruff check .`, `uv run pyrefly check`, `uv lock --check`.
+
+## 2026-12-31 — Plain-language README
+
+- **Tool**: Claude Code
+- **Request**: Make `README.md` easy to follow for someone new to geophysics and to this project.
+- **Changes**: The assistant rewrote the introduction and experiment design in plain language, added "Key Terms" and "How the Project Works" sections, and expanded "Layout". It moved the run instructions below the experiment design and replaced the results placeholder. The experiment rules and recorded numbers are unchanged.
+- **Verification**: Compared the tutorial numbers with `TESTS.md` and the experiment settings with `AGENTS.md`.
+
+## 2026-12-31 — Experiment settings decided before `invert.py`
+
+- **Tool**: Claude Code
+- **Request**: Review the author's new experiment settings in `AGENTS.md` and `README.md`, check the wording and that the documents agree, and add a short summary to the README.
+- **Changes**:
+  - The author set the SNR floor, SNR bands, RMS SNR, survey layout, body widths, seed scheme and noise levels, and added the edge-sharpness limitation.
+  - The assistant reworded these for clarity, corrected "underestimated noise (`1.5x` and `2x` true noise)" to say that the true noise is larger than the assumed noise, added the settings table to `README.md`, and added planned checks to `TESTS.md`.
+- **Checks** (planning numbers, not project results):
+  - Sharp and gradual versions of 11 test bodies were compared over the whole survey. The total difference (root sum of squares over all receivers) was below 1 times the noise in every case, which supports the edge-sharpness limitation.
+  - `add_gaussian_noise` with the same seed already gives the same noise pattern scaled to each noise level.
+- **Open questions for the author** (deferred: the author will work on `invert.py` first and decide before `score.py`): the base seed, and run numbers for gradual-edge and no-body runs; how the 16 underestimated-noise runs divide into seeds and noise levels; body depth, density and position ranges; SNR band limits; what happens to a body that fails the SNR floor.
+
 ## 2026-12-31 — Signal-to-noise (SNR) planning notes and noise check fix
 
 - **Tool**: Claude Code
 - **Request**: Record the author's SNR note and what was found about it, and make `add_gaussian_noise` reject `nan` and infinite noise.
-- **Status**: Open. The author raised the SNR question after the forward simulation was working, and will decide on any changes before writing `invert.py`. Nothing below is implemented yet.
+- **Status**: Decided; see the "Experiment settings" entry above. The author raised the SNR question after the forward simulation was working, to settle it before writing `invert.py`. Nothing below is implemented yet.
 - **Author's note**: Record peak `|clean gz| / 0.01` for every synthetic. If the practice bodies land near 1 to 2, recovery scores measure noise luck, not regularization. Body size, depth and density ranges must give peaks comfortably above the noise before settings are locked. Report the ratio, and don't tune it away silently.
 - **Findings** (planning numbers, not project results):
   - The tutorial's peak of about 0.019 mGal says little about this project, because its bodies are much smaller than the ones planned here.

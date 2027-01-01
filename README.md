@@ -1,78 +1,105 @@
 # L2-vs-IRLS Gravity Inversion (SimPEG)
 
-A gravity inversion on a synthetic dataset turns surface gravity readings into a 3D density model. Many 3D Density models fit the same readings but may differ in recovered depth, size, and density due to differences in regularization.
+Rocks that are denser than their surroundings pull slightly harder on a gravity meter at the surface. **Gravity inversion** works backwards from those surface readings to estimate what is buried below: a 3D model of underground density.
 
-- **Smooth (L2) Regularization** prefers gradual changes, so sharp bodies can be recovered as blurred versions of the actual target.
-- **Sparse (IRLS) Regularization** prefers compact and blocky bodies.
+The catch is that many different underground models fit the same readings equally well. A small, dense body can look almost the same from the surface as a larger, less dense one. To choose between them, an inversion needs an extra preference for what the ground should look like, called **regularization**. This project compares two common choices:
 
-## Project Question 
+- **Smooth (L2)** prefers density that changes gradually, so a sharp-edged body tends to come out blurred.
+- **Sparse (IRLS)** prefers compact, blocky bodies with little density elsewhere. IRLS stands for Iteratively Reweighted Least Squares.
 
-When a gravity inversion shows a buried target, how far can an analyst trust its depth, size, and density - and does sparse (Iteratively Re-weighted Least Squares) regularization help recover more accurate models than standard L2 regularization without increasing false alarms?
+Everything here uses synthetic (computer-made) data. Because we create the buried body ourselves, we know the right answer and can measure how close each method gets. The inversions use [SimPEG](https://simpeg.xyz/), an open-source geophysics library.
 
-## How to Run the Analysis 
+## Project Question
 
-Clone this repository and enter the project directory: 
+When a gravity inversion shows a buried target, how far can an analyst trust its depth, size, and density? And does sparse (IRLS) regularization recover more accurate models than standard smooth (L2) regularization, without creating more false alarms?
 
-```bash 
+A **false alarm** is when an inversion shows a body that isn't really there.
+
+## Key Terms
+
+| Term | Meaning |
+| --- | --- |
+| **Density (`g/cc`)** | Grams per cubic centimetre. Here it always means how much denser a body is than the rock around it |
+| **`gz` (`mGal`)** | The vertical part of the gravity signal, measured in milligals. 1 mGal is about a millionth of Earth's gravity. Upward is positive in this project, so a dense body gives **negative** `gz` |
+| **Forward simulation** | Calculating the surface readings that a known underground model would produce |
+| **Inversion** | The reverse: estimating the underground model from the surface readings |
+| **Mesh and cells** | The ground is split into 3D blocks called cells, and each cell has one density value |
+| **Noise** | Small random errors in the readings. A noise of `0.01 mGal` is the typical size of an error (the standard deviation), not the maximum |
+| **Signal-to-noise ratio (SNR)** | How strong the body's signal is compared with the noise. Peak SNR uses the single strongest reading, and RMS SNR uses a typical (root-mean-square) reading over the whole survey |
+
+## How the Project Works
+
+1. **Make the data** (`make_synthetic.py`, built): place a body of known size, depth, and density underground, simulate the surface readings, and add random noise.
+2. **Invert the data** (`invert.py`, next): run L2 and IRLS on exactly the same readings and save every run.
+3. **Score the results** (`score.py`, planned): compare each recovered body with the true one on depth, size, density, and position, and count the false alarms.
+4. **Explain the results** (planned): use a language model to write readable summaries of saved runs. All reported numbers come from the Python code, never from the language model.
+
+## Experiment Design
+
+For a fair comparison, switching methods changes **only** the regularization. Both methods share the same data, mesh, assumed noise, starting model, solver, and allowed density range.
+
+- **Two cell sizes**: Data will be simulated on fine `25 m` cells but inverted on coarser `50 m` cells. Using the same mesh for both would make the problem unrealistically easy.
+- **Settings locked before testing**: Settings will be tuned on 5 practice bodies only, then locked in a commit. The hidden test set, which plays no part in the tuning, will then be run **once**.
+- **Hidden test set**: 20 sharp-edged blocks and 10 bodies whose density fades out gradually at the edges.
+- **False-alarm tests**: 46 datasets with no buried body at all. In 30 of them, the inversion is told the correct noise level (`0.01 mGal`). In the other 16, the real noise is `1.5x` or `2x` larger than the inversion assumes. Any recovered density above `0.01 g/cc` counts as a false alarm.
+- **Check that IRLS really ran**: IRLS starts with a smooth L2 stage before switching to its sparse stage. Every saved run will record whether that switch happened (`irls_started`), so an L2 result is never mistaken for an IRLS one.
+
+### Experimental Settings at a Glance
+
+These settings are fixed before the hidden test set is run. The full rules are in `AGENTS.md`, and the planning numbers behind them are in `AI_LOG.md`.
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| **Survey** | 800 m x 800 m, with a reading every 50 m, 5 m above ground (289 readings) | Signal strength depends on the layout, so it stays the same for every run |
+| **Assumed noise** | `0.01 mGal` in every inversion | Both methods are told the same thing about the data |
+| **Minimum signal** | Peak SNR of at least 5 | With a weaker signal, scores could reflect luck with the noise rather than the method |
+| **Body width** | 100 m to 200 m | 50 m bodies were mostly too weak to pass the minimum signal rule |
+| **Underestimated noise** | Real noise of `0.015` and `0.02 mGal`, while the inversion still assumes `0.01 mGal` | Tests whether noisier data than expected creates false bodies |
+
+## How to Run the Project
+
+Clone this repository and enter the project directory:
+
+```bash
 git clone https://github.com/abdullahNaeem202/l2-vs-irls-gravity-inversion.git
 cd l2-vs-irls-gravity-inversion
 ```
 
-Install dependencies with `uv`:
+Install dependencies with [`uv`](https://docs.astral.sh/uv/), a Python package manager:
 
 ```bash
-uv sync 
+uv sync
 ```
 
-Run tests, formatting, linting, and type checks: 
+Run the tests (`TESTS.md` lists the other checks to run before committing changes):
 
 ```bash
 uv run pytest -q
-uv run ruff format --check .
-uv run ruff check . 
-uv run pyrefly check 
 ```
 
-Launch the exploration notebooks included in `notebooks/`
+Launch the exploration notebooks in `notebooks/`:
 
 ```bash
-uv run jupyter lab 
+uv run jupyter lab
 ```
 
-## Experiment Design 
+## Layout
 
-In order to keep the comparison between L2 and IRLS regularization fair, switching methods will change **only** the regularization. Both methods will share the exact same synthetic data, inversion mesh, assumed noise, starting/reference model, optimizer, and density bounds. 
+- **`src/l2_vs_irls_gravity_inversion/`** - The project's code. So far this is `make_synthetic.py`, which creates the synthetic data.
+- **`tests/`** - Automated checks that must pass before results are trusted.
+- **`notebooks/`** - SimPEG tutorial notebooks used for learning. My own runs of them are in `working/`, and my notes are in `OBSERVATIONS.md`.
+- **`TESTS.md`** - What each test checks, and which checks are still to come.
+- **`AGENTS.md`** and **`CODING_GUIDELINES.md`** - The full experiment rules and the code style.
+- **`AI_LOG.md`** - A record of work done with AI coding assistants.
 
-- **Discretization**: Forward data will be simulated on `25m` cells and inverted on `50m` cells. 
-- **Locked Settings**: Hyperparameters will be tuned on 5 practice bodies and locked in a commit before running the hidden test set **once**. 
-- **Full Test Suite**: L2 and IRLS will be tested on 20 hidden synthetic bodies and 10 gradual-edge bodies. There will also be 46 no-body false alarm runs, consisting of 30 at correct noise (`0.01 mGal`) and 16 with underestimated noise (`1.5x` and `2x` true noise). A false alarm is any no-body run with a peak density of `> 0.01 g/cc`. 
-- **Silent IRLS Guard**: Every run JSON will record `irls_started` so IRLS runs that never leave the L2 stage are explicitly flagged. 
+## Results
 
-## Layout 
+No results yet: the inversion runs have not started.
 
-- **notebooks/** - simPEG Exploration notebooks (references, working copies with results alongside them in `working/`)
-- **tests/** - Checks that must pass before results are trusted - check `TESTS.md` for tracked and completed tests. 
+I first worked through SimPEG's tutorial notebooks to get a sense of how the method works. My notes and notable findings are in `notebooks/OBSERVATIONS.md` and are **not** project results.
 
-## Initial Observations From Tutorial Notebooks (Not Project Results)
+## Limitations
 
-I ran simPEG's gravity inversion tutorial to understand the basics of the method. The following observations were made:
-
-| | L2 (smooth) | IRLS (sparse) |
-| --- | --- | --- |
-| **Sharpness** | Blurred, with density fading gradually into the background | Clearer edges and a near-zero background, but bodies about 4x their true volume |
-| **Depth** | Density peaks at z = 83 m, about 23 m too shallow | Density peaks at z = 53–58 m, 2–7 m too deep |
-| **Peak density** | 16–19% of true | 19–22% of true |
-
-In the notebook setup (that was not a fair comparison), IRLS gave sharper bodies at better depths, but both models still strongly underestimated density. The tutorial also changes the mesh, data uncertainties, optimizer, and density bounds between methods, so the differences cannot be credited to IRLS alone. See `TESTS.md` for details.
-
-- Sharper doesn't mean the right size: counting cells with at least half the peak density, the IRLS bodies are about 4x the true volume, versus about 1.8x for L2. That is why I would avoid calling IRLS "more compact" here.
-- Depth depends on the measure: using the centre of those same cells, L2 is 12–14 m too shallow and IRLS is 3–6 m too shallow. IRLS is closer either way.
-
-## Results 
-
-[placeholder]
-
-## Limitations 
-
-- **Synthetic data only**: Results measure regularization bias on controlled 3D surface gravity (`gz`) models with simple geometries, not field survey data.
-- **Method-specific**: Error magnitudes from surface gravity do not transfer directly to other geophysical methods (e.g., gradiometry, magnetics, or muon tomography).
+- **Synthetic data only**: Results come from simple, computer-made bodies, not field surveys. Real ground is more complicated.
+- **Surface gravity only**: The size of the errors found here does not carry over directly to other geophysical methods, such as gravity gradiometry, magnetics, or muon tomography.
+- **Edge sharpness is hard to recover**: At this noise level, sharp and gradual edges can give almost identical surface readings. If IRLS shows sharper edges than L2 on a gradual body, that comes from its preference for blocky shapes, not from the data, so read edge-dependent scores such as width with care.

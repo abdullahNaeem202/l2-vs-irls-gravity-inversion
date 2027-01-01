@@ -79,9 +79,15 @@ The main project question is: "When a gravity inversion shows a buried target, h
 ## Experiment Design & Locking
 
 - **Discretization**: Simulate forward data on `25 m` cells; invert on `50 m` cells.
-- **Lock before testing**: Tune settings only on the 5 practice bodies, commit the locked settings, and then run the hidden set **once**.
+- **Lock before testing**: Tune settings only on the 5 practice bodies, commit the locked settings, and then run the hidden set **once**. Lock the survey geometry together with these settings, because SNR depends on receiver spacing and height. Report notable results alongside the SNR floor.
 - **Hidden test set**: 20 blocks + 10 gradual-edge bodies. Run both L2 and IRLS on every dataset and save every run as JSON.
-- **False-alarm tests**: 30 no-body runs at correct noise (`0.01 mGal`) and 16 no-body runs with underestimated noise (`1.5x` and `2x` true noise). A false alarm is any no-body run with recovered peak density `> 0.01 g/cc`.
+- **False-alarm tests**: 30 no-body runs at correct noise (`0.01 mGal`) and 16 no-body runs with underestimated noise (true noise `1.5x` and `2x` the assumed `0.01 mGal`). A false alarm is any no-body run with recovered peak density `> 0.01 g/cc`.
+- **Signal-to-Noise Ratio (SNR) Rule**: Every body must have a peak SNR of at least 5, where peak SNR = `max|clean gz| / 0.01 mGal`. Apply this floor **identically** to practice and hidden bodies, before any inversion, and record the peak SNR in every run JSON. No-body runs are exempt because their clean `gz` is zero. The floor is based on the planning numbers in `AI_LOG.md`: 50 m cubes were mostly below it, 100 m cubes passed only when shallow or dense, and 200 m cubes always passed. Body widths will therefore range from 100 m to 200 m.
+- **SNR Bands**: Report scores in SNR bands. Part of the project question is "how far can we trust...", so showing where trust breaks down as SNR falls is a notable result.
+- **RMS SNR**: Record `||clean gz|| / (0.01 * sqrt(N))` in every run JSON alongside peak SNR, where `N` is the number of receivers (289 for the survey below).
+- **Survey Layout**: Use an 800 m x 800 m survey area with 50 m receiver spacing and 5 m receiver height, locked with the settings. The SNR floor was chosen using this geometry, so changing the geometry means checking the floor again.
+- **Experimental Seeds**: Choose one base seed. Each dataset's seed is `base + run_number`, where `run_number` is 0–4 for practice bodies and starts at 100 for hidden bodies. Record the seed in every run JSON. L2 and IRLS always use the same dataset for the same body.
+- **Noise Levels**: For the underestimated-noise test, generate one standard-normal noise realization per seed and scale it to true noise of 0.01, 0.015, and 0.02 mGal. The inversion assumes 0.01 mGal in all cases.
 
 ## Scoring & Reporting Honesty
 

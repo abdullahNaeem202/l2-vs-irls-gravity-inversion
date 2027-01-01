@@ -96,26 +96,7 @@ IRLS entered its sparse stage and matches the tutorial. "Produced" values are fr
 | Final data misfit `phi_d` | 312 (target 289) | 313 (1.08 of target) | pass |
 | Data misfit and model plots | tutorial plots | match by eye | pass |
 
-Both runs stopped at the limit of 25 IRLS cycles, not because the sparse model had settled.
-
-#### L2 vs IRLS in this notebook (report-only, not a fair comparison)
-
-The tutorial changes more than the regularization between methods: mesh (tensor to tree), uncertainties (reduced at 9 of 289 data for IRLS), optimizer, and bounds (none for L2, -1 to 1 g/cc for IRLS). These differences cannot be credited to IRLS alone and are not project results.
-
-Measured in three separate re-runs of the notebook code, which agreed closely; values are from the first. "Half-peak" means cells with at least half the body's peak density; half-peak centres are density-weighted averages of those cells' positions.
-
-| Measure | Body | True | L2 | IRLS |
-| --- | --- | --- | --- | --- |
-| Peak density (g/cc) | Dense | `+0.2` | `+0.032` (16%) | `+0.038` (19%) |
-| Peak density (g/cc) | Light | `-0.2` | `-0.038` (19%) | `-0.044` (22%) |
-| Height of peak, z (m) | Dense | 60 (centre) | 83 | 58 |
-| Height of peak, z (m) | Light | 60 (centre) | 83 | 53 |
-| Half-peak centre, z (m) | Dense | 60 | 74 | 66 |
-| Half-peak centre, z (m) | Light | 60 | 72 | 63 |
-| Half-peak volume (m3) | Dense | 11,000 | 19,900 | 42,800 |
-| Half-peak volume (m3) | Light | 18,000 | 32,500 | 71,800 |
-
-IRLS bodies have sharper edges and better depths, but are about four times the true volume and still far too weak.
+Both runs stopped at the limit of 25 IRLS cycles, not because the sparse model had settled. The L2 vs IRLS measurements from this notebook are in `notebooks/OBSERVATIONS.md`.
 
 ## Planned Milestone Checks
 
@@ -132,8 +113,15 @@ Tick each item and list its test(s) above once implemented.
 - [ ] `irls_started` is recorded accurately on every run JSON
 - [ ] Sensitivity weighting on/off differs only by `UpdateSensitivityWeights`
 
+### Experiment settings (see "Experiment Design & Locking" in `AGENTS.md`)
+- [ ] Peak SNR and RMS SNR are calculated from clean data and recorded on every run JSON
+- [ ] Practice and hidden bodies below a peak SNR of 5 are rejected by the same check
+- [ ] Each dataset's seed is `base + run_number`, is recorded, and is shared by L2 and IRLS
+- [ ] Underestimated-noise runs scale one noise realization per seed, and the inversion still assumes `0.01 mGal`
+
 ### Scoring (`score.py`)
 - [ ] Depth error, width, peak density, total excess mass, horizontal centre, and `misfit / noise` computed identically for both methods
+- [ ] Scores are reported in SNR bands
 - [ ] IRLS density overshoot (`> 100%` true density) reported
 - [ ] False alarm = no-body run with recovered peak density `> 0.01 g/cc`
 
