@@ -1,0 +1,93 @@
+{
+  "name": "run_004_irls",
+  "attempt_name": "tutorial_settings",
+  "run_number": 4,
+  "method": "irls",
+  "irls_started": true,
+  "stop_reason": "max_irls_cycles",
+  "n_iterations": 33,
+  "misfit_over_noise": 0.9623199601117212,
+  "noise_seed": 741,
+  "body_seed": [
+    741,
+    1
+  ],
+  "true_noise_mgal": 0.01,
+  "assumed_noise_mgal": 0.01,
+  "rms_snr": 3.623709533193314,
+  "body": {
+    "center_xyz": [
+      -25.0,
+      -25.0,
+      -200.0
+    ],
+    "size_xyz": [
+      100.0,
+      100.0,
+      100.0
+    ],
+    "density_gcc": 0.7652225412060565
+  },
+  "peak_snr": 11.595052282479022,
+  "draws": [
+    {
+      "body": {
+        "center_xyz": [
+          -25.0,
+          -25.0,
+          -200.0
+        ],
+        "size_xyz": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "density_gcc": 0.7652225412060565
+      },
+      "outcome": "accepted",
+      "peak_snr": 11.595052282479022
+    }
+  ],
+  "outcome_counts": {
+    "accepted": 1,
+    "top_too_shallow": 0,
+    "bottom_too_deep": 0,
+    "snr_too_low": 0,
+    "skipped_for_quota": 0
+  },
+  "settings": {
+    "norms_l2": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "norms_irls": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "alpha_s_scale": 1.0,
+    "alpha_x": 1.0,
+    "alpha_y": 1.0,
+    "alpha_z": 1.0,
+    "beta0_ratio": 10.0,
+    "beta_seed": 737,
+    "cooling_factor": 2.0,
+    "cooling_rate": 1,
+    "chifact_start": 1.0,
+    "f_min_change": 0.0001,
+    "max_irls_cycles": 25,
+    "lower_bound_gcc": 0.0,
+    "upper_bound_gcc": 1.0,
+    "starting_density_gcc": 1e-06,
+    "reference_density_gcc": 0.0,
+    "max_iterations": 100,
+    "max_line_search": 20,
+    "cg_max_iterations": 10,
+    "cg_tolerance": 0.01,
+    "padding_cells": 8
+  },
+  "arrays_file": "run_004_irls.npz"
+}

@@ -2,6 +2,18 @@
 
 A record of work done with AI coding assistants on this project: what was asked, what was changed, and how it was verified. Newest entries first.
 
+## 2027-01-01 — First practice run (`tutorial_settings`)
+
+- **Tool**: Claude Code
+- **Request**: Check the first practice run.
+- **Author**: Ran `tutorial_settings` on the 5 practice bodies.
+- **Assistant**: Checked all 20 files. The bodies, draws and data match a fresh calculation from the seeds, L2 and IRLS share the same data and settings, and rerunning one IRLS inversion gave an identical model.
+- **Tuning notes, not results**:
+  - Every `misfit / noise` was between 0.96 and 1.02. IRLS turned sparse in all 5 runs, but stopped at the 25-cycle limit each time.
+  - Counting the whole mesh, total mass was 1.05 to 2.37 times the true mass for L2, and 1.05 to 2.20 for IRLS. Counting only the 800 m x 800 m x 400 m core, it was 0.52 to 1.00 for L2 and 0.76 to 1.01 for IRLS. Much of the extra mass is in the padding cells.
+  - Peak density was 1% to 23% of the true value for L2 and 3% to 29% for IRLS.
+- **Still to decide**: Whether scores use the whole mesh or only the core. This must be fixed before tuning, and be the same for both methods.
+
 ## 2027-01-01 — Practice-body script (`run_experiment.py`)
 
 - **Tool**: Claude Code

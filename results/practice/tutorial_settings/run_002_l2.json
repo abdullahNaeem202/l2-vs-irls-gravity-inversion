@@ -1,0 +1,110 @@
+{
+  "name": "run_002_l2",
+  "attempt_name": "tutorial_settings",
+  "run_number": 2,
+  "method": "l2",
+  "irls_started": false,
+  "stop_reason": "settled",
+  "n_iterations": 12,
+  "misfit_over_noise": 0.9659953560521459,
+  "noise_seed": 739,
+  "body_seed": [
+    739,
+    1
+  ],
+  "true_noise_mgal": 0.01,
+  "assumed_noise_mgal": 0.01,
+  "rms_snr": 2.365990056866437,
+  "body": {
+    "center_xyz": [
+      -75.0,
+      50.0,
+      -300.0
+    ],
+    "size_xyz": [
+      100.0,
+      100.0,
+      100.0
+    ],
+    "density_gcc": 0.7719757899136734
+  },
+  "peak_snr": 5.479091491019421,
+  "draws": [
+    {
+      "body": {
+        "center_xyz": [
+          -75.0,
+          -25.0,
+          -275.0
+        ],
+        "size_xyz": [
+          150.0,
+          100.0,
+          200.0
+        ],
+        "density_gcc": 0.7892028148287609
+      },
+      "outcome": "bottom_too_deep",
+      "peak_snr": null
+    },
+    {
+      "body": {
+        "center_xyz": [
+          -75.0,
+          50.0,
+          -300.0
+        ],
+        "size_xyz": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "density_gcc": 0.7719757899136734
+      },
+      "outcome": "accepted",
+      "peak_snr": 5.479091491019421
+    }
+  ],
+  "outcome_counts": {
+    "accepted": 1,
+    "top_too_shallow": 0,
+    "bottom_too_deep": 1,
+    "snr_too_low": 0,
+    "skipped_for_quota": 0
+  },
+  "settings": {
+    "norms_l2": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "norms_irls": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "alpha_s_scale": 1.0,
+    "alpha_x": 1.0,
+    "alpha_y": 1.0,
+    "alpha_z": 1.0,
+    "beta0_ratio": 10.0,
+    "beta_seed": 737,
+    "cooling_factor": 2.0,
+    "cooling_rate": 1,
+    "chifact_start": 1.0,
+    "f_min_change": 0.0001,
+    "max_irls_cycles": 25,
+    "lower_bound_gcc": 0.0,
+    "upper_bound_gcc": 1.0,
+    "starting_density_gcc": 1e-06,
+    "reference_density_gcc": 0.0,
+    "max_iterations": 100,
+    "max_line_search": 20,
+    "cg_max_iterations": 10,
+    "cg_tolerance": 0.01,
+    "padding_cells": 8
+  },
+  "arrays_file": "run_002_l2.npz"
+}
