@@ -2,6 +2,15 @@
 
 A record of work done with AI coding assistants on this project: what was asked, what was changed, and how it was verified. Newest entries first.
 
+## 2027-01-01 — Roles in the review workflow
+
+- **Tool**: Claude Code
+- **Request**: Write the author's workflow into `AGENTS.md`, and check the repo after the first pull request was merged.
+- **Changes**:
+  - The author defined who does what: the assistant creates branches, writes and checks code, and handles review comments; the author opens, reviews and merges every pull request.
+  - The assistant added these steps to `AGENTS.md` and matched the summary in `CODING_GUIDELINES.md`.
+- **Verification**: Pull request 2 is merged, and its checks passed on GitHub (Linux). The author's `main` ruleset is active and requires a pull request, passing checks and resolved comments. `uv run pytest -q`, `uv run ruff format --check .`, `uv run ruff check .`, `uv run pyrefly check`.
+
 ## 2027-01-01 — CI checks and code review process
 
 - **Tool**: Claude Code
