@@ -59,6 +59,21 @@ All four must pass before committing (see `AGENTS.md`).
 | `tests/test_invert.py` | `test_misfit_over_noise_matches_simpeg` | `misfit_over_noise` matches SimPEG's own misfit, and is within 0.8 to 1.1 |
 | `tests/test_invert.py` | `test_run_inversion_is_repeatable` | Repeating a run gives exactly the same model |
 | `tests/test_invert.py` | `test_get_stop_reason` | Each way an inversion can end gives the right stop reason |
+| `tests/test_invert.py` | `test_inversion_settings_cannot_be_changed_after_creation` | Settings are frozen, so they cannot change during an experiment |
+| `tests/test_invert.py` | `test_inversion_settings_reach_simpeg` | Every inversion setting is passed on to SimPEG, with none hard-coded |
+| `tests/test_invert.py` | `test_padding_cells_change_only_the_padding` | Changing the padding setting leaves the 50 m core unchanged |
+| `tests/test_run_experiment.py` | `test_experiment_survey_matches_the_agreed_layout` | The survey has 289 receivers, 50 m apart over 800 m x 800 m, 5 m high |
+| `tests/test_run_experiment.py` | `test_draw_body_stays_in_range_and_on_cell_edges` | Random bodies stay within the agreed ranges, with faces on 25 m cell edges |
+| `tests/test_run_experiment.py` | `test_draw_body_follows_the_generator_it_is_given` | The same seed draws the same bodies, and each draw gives a new one |
+| `tests/test_run_experiment.py` | `test_check_body_gives_the_right_outcome` | Bodies that break the depth limits, SNR floor or quota are rejected for the right reason, including at the exact limits |
+| `tests/test_run_experiment.py` | `test_draw_accepted_body_logs_every_draw_in_order` | Every draw is logged in order, and the outcome counts match the log |
+| `tests/test_run_experiment.py` | `test_practice_bodies_include_a_weak_one` | At least one practice body is weak, and bodies are skipped only when the quota needs it |
+| `tests/test_run_experiment.py` | `test_make_dataset_adds_seeded_noise_to_clean_data` | Noise follows the run's seed at `0.01 mGal`, clean data does not depend on it, and RMS SNR is correct |
+| `tests/test_run_experiment.py` | `test_run_dataset_gives_both_methods_the_same_data_and_settings` | L2 and IRLS get the same noisy data and settings |
+| `tests/test_run_experiment.py` | `test_practice_attempt_saves_every_run_with_its_settings` | Each run saves its settings, seeds, SNRs, draw log, `irls_started` and arrays |
+| `tests/test_run_experiment.py` | `test_practice_attempt_never_overwrites_results` | Reusing an attempt name raises an error and leaves old results unchanged |
+| `tests/test_run_experiment.py` | `test_practice_attempt_saves_nothing_if_a_run_fails` | A failed run never leaves a half-finished attempt folder |
+| `tests/test_run_experiment.py` | `test_first_practice_attempt_uses_the_default_settings` | The `tutorial_settings` attempt uses the default settings |
 
 ## Manual Notebook Checks
 
@@ -125,13 +140,14 @@ Tick each item and list its test(s) above once implemented.
 - [x] L2 and IRLS share identical data, mesh (`50 m`), noise (`0.01 mGal`), starting/reference model, optimizer (`ProjectedGNCG`), and bounds (`0`–`1.0 g/cc`); only regularization differs
 - [x] IRLS norms are `[0, 1, 1, 1]`
 - [x] `irls_started` is accurate on every `InversionResult`
-- [ ] `irls_started` is saved in every run JSON
+- [x] `irls_started` is saved in every run JSON
 - [ ] Sensitivity weighting on/off differs only by `UpdateSensitivityWeights`
 
 ### Experiment settings (see "Experiment Design & Locking" in `AGENTS.md`)
-- [ ] Peak SNR and RMS SNR are calculated from clean data and recorded on every run JSON
-- [ ] Practice and hidden bodies below a peak SNR of 5 are rejected by the same check
-- [ ] Each dataset's seed is `base + run_number`, is recorded, and is shared by L2 and IRLS
+- [x] Peak SNR and RMS SNR are calculated from clean data and recorded on every run JSON
+- [x] Practice bodies below a peak SNR of 5 are rejected and logged
+- [ ] Hidden bodies use the same check
+- [x] Each dataset's seed is `base + run_number`, is recorded, and is shared by L2 and IRLS
 - [ ] Underestimated-noise runs scale one noise realization per seed, and the inversion still assumes `0.01 mGal`
 
 ### Scoring (`score.py`)

@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, get_args
 
 import numpy as np
 from discretize import TensorMesh
@@ -23,11 +23,69 @@ StopReason = Literal[
     "settled", "max_irls_cycles", "target_misfit_not_reached", "optimizer_stopped"
 ]
 
-# Norm 2 gives smooth models, lower norms give compact, blocky ones
-NORMS: dict[Method, list[int]] = {"l2": [2, 2, 2, 2], "irls": [0, 1, 1, 1]}
-
 # What both inversions are told about the data, even when the real noise is larger
 ASSUMED_NOISE_MGAL = 0.01
+
+
+@dataclass(frozen=True)
+class InversionSettings:
+    """
+    Every setting of an inversion. Both methods share all of them except the norms.
+
+    The defaults are SimPEG tutorial values, to be tuned on the practice bodies.
+
+    Attributes:
+        norms_l2: The L2 norms. Norm 2 gives smooth models.
+        norms_irls: The IRLS norms. Lower norms give compact, blocky models.
+        alpha_s_scale: The weight on small densities, before dividing by cell width
+            squared.
+        alpha_x: The weight on smoothness in x.
+        alpha_y: The weight on smoothness in y.
+        alpha_z: The weight on smoothness in z.
+        beta0_ratio: How strongly the first iteration favours the regularization.
+        beta_seed: The random seed for estimating the starting beta.
+        cooling_factor: How much beta is divided by until the data is fitted.
+        cooling_rate: The number of iterations between each cooling.
+        chifact_start: The misfit, relative to the noise, that starts the second stage.
+        f_min_change: The smallest change in the model that counts as still changing.
+        max_irls_cycles: The most second-stage cycles before the run is cut off.
+        lower_bound_gcc: The lowest density allowed in g/cc.
+        upper_bound_gcc: The highest density allowed in g/cc.
+        starting_density_gcc: The density of every cell at the start in g/cc.
+        reference_density_gcc: The density the inversion prefers in g/cc.
+        max_iterations: The most iterations the optimizer can run.
+        max_line_search: The most step sizes the optimizer tries per iteration.
+        cg_max_iterations: The most inner solver steps per iteration.
+        cg_tolerance: How accurately the inner solver works.
+        padding_cells: The number of padding cells on each side of the inversion mesh.
+    """
+
+    norms_l2: tuple[int, int, int, int] = (2, 2, 2, 2)
+    norms_irls: tuple[int, int, int, int] = (0, 1, 1, 1)
+    alpha_s_scale: float = 1.0
+    alpha_x: float = 1.0
+    alpha_y: float = 1.0
+    alpha_z: float = 1.0
+    beta0_ratio: float = 10.0
+    beta_seed: int = DEFAULT_SEED
+    cooling_factor: float = 2.0
+    cooling_rate: int = 1
+    chifact_start: float = 1.0
+    f_min_change: float = 1e-4
+    max_irls_cycles: int = 25
+    lower_bound_gcc: float = 0.0
+    upper_bound_gcc: float = 1.0
+    # Just above the lower bound, because the solver gets stuck if it starts on it
+    starting_density_gcc: float = 1e-6
+    reference_density_gcc: float = 0.0
+    max_iterations: int = 100
+    max_line_search: int = 20
+    cg_max_iterations: int = 10
+    cg_tolerance: float = 1e-2
+    padding_cells: int = 8
+
+
+DEFAULT_SETTINGS = InversionSettings()
 
 
 @dataclass
@@ -55,9 +113,14 @@ class InversionResult:
     n_iterations: int
 
 
-def generate_tensor_mesh_inversion() -> TensorMesh:
+def generate_tensor_mesh_inversion(
+    padding_cells: int = DEFAULT_SETTINGS.padding_cells,
+) -> TensorMesh:
     """
     Generate the 50 m inversion mesh, with its top at flat ground (z = 0 m).
+
+    Args:
+        padding_cells: The number of padding cells on each side and below.
 
     Returns:
         TensorMesh: The tensor mesh.
@@ -65,10 +128,10 @@ def generate_tensor_mesh_inversion() -> TensorMesh:
     # Cell width in m, the 50 m inversion case
     dh = 50.0
 
-    # 800 x 800 x 400 m core, plus 8 padding cells per side (none on top) growing 1.3x
-    hx = [(dh, 8, -1.3), (dh, 16), (dh, 8, 1.3)]
-    hy = [(dh, 8, -1.3), (dh, 16), (dh, 8, 1.3)]
-    hz = [(dh, 8, -1.3), (dh, 8)]
+    # 800 x 800 x 400 m core, plus padding cells per side (none on top) growing 1.3x
+    hx = [(dh, padding_cells, -1.3), (dh, 16), (dh, padding_cells, 1.3)]
+    hy = [(dh, padding_cells, -1.3), (dh, 16), (dh, padding_cells, 1.3)]
+    hz = [(dh, padding_cells, -1.3), (dh, 8)]
 
     # "CCN" centres x and y on 0 and puts the top of the mesh at z = 0
     mesh = TensorMesh([hx, hy, hz], "CCN")
@@ -81,6 +144,7 @@ def make_regularization(
     active_cells: NDArray[np.bool_],
     reference_model: NDArray[np.float64],
     method: Method,
+    settings: InversionSettings = DEFAULT_SETTINGS,
 ) -> regularization.Sparse:
     """
     Build the regularization, the only part that differs between L2 and IRLS.
@@ -90,23 +154,27 @@ def make_regularization(
         active_cells: A boolean array of active cells.
         reference_model: The density the inversion prefers in g/cc.
         method: The inversion method, "l2" (smooth) or "irls" (sparse).
+        settings: The inversion settings.
 
     Returns:
         regularization.Sparse: The regularization with the norms for the method.
     """
     # Catches typos such as "L2", since type hints are not checked when the code runs
-    if method not in NORMS:
+    if method not in get_args(Method):
         raise ValueError("method must be 'l2' or 'irls'.")
+
+    # The norms are the only thing that depends on the method
+    norms = settings.norms_l2 if method == "l2" else settings.norms_irls
 
     return regularization.Sparse(
         mesh,
         active_cells=active_cells,
-        norms=NORMS[method],
+        norms=list(norms),
         # Dividing by cell width squared balances small densities against smoothness
-        alpha_s=mesh.h[0].min() ** -2,
-        alpha_x=1.0,
-        alpha_y=1.0,
-        alpha_z=1.0,
+        alpha_s=settings.alpha_s_scale * mesh.h[0].min() ** -2,
+        alpha_x=settings.alpha_x,
+        alpha_y=settings.alpha_y,
+        alpha_z=settings.alpha_z,
         reference_model=reference_model,
         reference_model_in_smooth=False,
     )
@@ -138,6 +206,7 @@ def run_inversion(
     mesh: TensorMesh,
     gz_mgal: NDArray[np.float64],
     method: Method,
+    settings: InversionSettings = DEFAULT_SETTINGS,
 ) -> InversionResult:
     """
     Recover a density model from gz data with L2 or IRLS.
@@ -147,6 +216,7 @@ def run_inversion(
         mesh: The inversion mesh, which must be coarser than the forward mesh.
         gz_mgal: The observed (noisy) gz data in mGal.
         method: The inversion method, "l2" (smooth) or "irls" (sparse).
+        settings: The inversion settings, which must be the same for both methods.
 
     Returns:
         InversionResult: The recovered model and how the inversion ended.
@@ -181,21 +251,27 @@ def run_inversion(
     )
     misfit = data_misfit.L2DataMisfit(data=data_object, simulation=simulation)
 
-    # Density is kept between 0 and 1.0 g/cc for both methods
+    # Both methods keep density within the same bounds
     optimizer = optimization.ProjectedGNCG(
-        maxIter=100, lower=0.0, upper=1.0, maxIterLS=20, cg_maxiter=10, cg_rtol=1e-2
+        maxIter=settings.max_iterations,
+        lower=settings.lower_bound_gcc,
+        upper=settings.upper_bound_gcc,
+        maxIterLS=settings.max_line_search,
+        cg_maxiter=settings.cg_max_iterations,
+        cg_rtol=settings.cg_tolerance,
     )
 
-    reg = make_regularization(mesh, active_cells, np.zeros(n_active), method)
+    reference_model = np.full(n_active, settings.reference_density_gcc)
+    reg = make_regularization(mesh, active_cells, reference_model, method, settings)
     problem = inverse_problem.BaseInvProblem(misfit, reg, optimizer)
 
     # One stopping rule for both: fit the data first, then iterate until it settles
     update_irls = directives.UpdateIRLS(
-        cooling_factor=2.0,
-        cooling_rate=1,
-        chifact_start=1.0,
-        f_min_change=1e-4,
-        max_irls_iterations=25,
+        cooling_factor=settings.cooling_factor,
+        cooling_rate=settings.cooling_rate,
+        chifact_start=settings.chifact_start,
+        f_min_change=settings.f_min_change,
+        max_irls_iterations=settings.max_irls_cycles,
     )
 
     # Stops the model from piling density up near the receivers
@@ -203,15 +279,14 @@ def run_inversion(
 
     # The starting beta is random without a fixed seed, so runs would not repeat
     starting_beta = directives.BetaEstimate_ByEig(
-        beta0_ratio=10, random_seed=DEFAULT_SEED
+        beta0_ratio=settings.beta0_ratio, random_seed=settings.beta_seed
     )
     preconditioner = directives.UpdatePreconditioner(update_every_iteration=True)
 
     # UpdateIRLS must come before the preconditioner, or SimPEG raises an error
     directive_list = [update_irls, sensitivity_weights, starting_beta, preconditioner]
 
-    # Start just above the 0 g/cc lower bound, because the solver gets stuck on it
-    starting_model = np.full(n_active, 1e-6)
+    starting_model = np.full(n_active, settings.starting_density_gcc)
     model = inversion.BaseInversion(problem, directive_list).run(starting_model)
 
     # Compare what the recovered model predicts with the readings it was given
