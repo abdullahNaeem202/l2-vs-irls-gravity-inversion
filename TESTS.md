@@ -73,6 +73,7 @@ All four must pass before committing (see `AGENTS.md`).
 | `tests/test_run_experiment.py` | `test_practice_attempt_saves_every_run_with_its_settings` | Each run saves its settings, seeds, SNRs, draw log, `irls_started` and arrays |
 | `tests/test_run_experiment.py` | `test_practice_attempt_never_overwrites_results` | Reusing an attempt name raises an error and leaves old results unchanged |
 | `tests/test_run_experiment.py` | `test_practice_attempt_saves_nothing_if_a_run_fails` | A failed run never leaves a half-finished attempt folder |
+| `tests/test_run_experiment.py` | `test_failed_save_leaves_nothing_and_can_be_retried` | A failed save leaves no files behind, and the same attempt name can be used again |
 | `tests/test_run_experiment.py` | `test_first_practice_attempt_uses_the_default_settings` | The `tutorial_settings` attempt uses the default settings |
 
 ## Manual Notebook Checks

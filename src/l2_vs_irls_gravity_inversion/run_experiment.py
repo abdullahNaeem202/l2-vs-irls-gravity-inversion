@@ -2,6 +2,7 @@ import argparse
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Literal, get_args
 
 import numpy as np
@@ -317,20 +318,26 @@ def run_practice_attempt(
             }
             runs.append((record, arrays))
 
-    # Save only once every run has finished, so a crash never leaves half an attempt
-    attempt_dir.mkdir(parents=True)
-    for record, arrays in runs:
-        path = attempt_dir / f"{record['name']}.json"
-        path.write_text(json.dumps(record, indent=2) + "\n")
+    # Save to a temporary folder first, so a failed save never leaves half an attempt
+    output_root.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output_root, prefix=".unfinished_") as temporary_dir:
+        unfinished_dir = Path(temporary_dir) / attempt_name
+        unfinished_dir.mkdir()
+        for record, arrays in runs:
+            path = unfinished_dir / f"{record['name']}.json"
+            path.write_text(json.dumps(record, indent=2) + "\n")
 
-        # The full model has thousands of values, too many for a readable JSON file
-        np.savez_compressed(
-            path.with_suffix(".npz"),
-            model_gcc=arrays["model_gcc"],
-            predicted_gz_mgal=arrays["predicted_gz_mgal"],
-            clean_gz_mgal=arrays["clean_gz_mgal"],
-            noisy_gz_mgal=arrays["noisy_gz_mgal"],
-        )
+            # The full model has thousands of values, too many for a readable JSON file
+            np.savez_compressed(
+                path.with_suffix(".npz"),
+                model_gcc=arrays["model_gcc"],
+                predicted_gz_mgal=arrays["predicted_gz_mgal"],
+                clean_gz_mgal=arrays["clean_gz_mgal"],
+                noisy_gz_mgal=arrays["noisy_gz_mgal"],
+            )
+
+        # Every file is saved, so move the folder to its real place
+        unfinished_dir.rename(attempt_dir)
     return attempt_dir
 
 

@@ -66,7 +66,8 @@ def inversion_calls(
             model_gcc=np.full(mesh.n_cells, 0.1),
             predicted_gz_mgal=gz_mgal,
             misfit_over_noise=1.0,
-            irls_started=method == "irls",
+            # The first IRLS run never turns sparse, so both outcomes get saved.
+            irls_started=method == "irls" and len(calls) > 2,
             stop_reason="settled",
             n_iterations=3,
         )
@@ -244,7 +245,8 @@ def test_practice_attempt_saves_every_run_with_its_settings(
         assert record["run_number"] == index // 2
         assert record["noise_seed"] == seed
         assert record["body_seed"] == [seed, 1]
-        assert record["irls_started"] == (record["method"] == "irls")
+        assert record["method"] == name[8:]
+        assert record["irls_started"] == (name.endswith("irls") and index // 2 > 0)
         assert record["draws"][-1]["outcome"] == "accepted"
         assert record["draws"][-1]["body"] == record["body"]
         assert record["peak_snr"] == pytest.approx(
@@ -282,6 +284,32 @@ def test_practice_attempt_saves_nothing_if_a_run_fails(
     with pytest.raises(RuntimeError, match="inversion failed"):
         run_practice_attempt("broken", InversionSettings(), tmp_path, TEST_SEED)
     assert not (tmp_path / "broken").exists()
+
+
+def test_failed_save_leaves_nothing_and_can_be_retried(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    inversion_calls: list[tuple[Method, NDArray[np.float64], InversionSettings]],
+) -> None:
+    saved_paths: list[Path] = []
+
+    # Fail partway through, after some files have already been written.
+    def failing_save(path: Path, **arrays: NDArray[np.float64]) -> None:
+        if len(saved_paths) == 3:
+            raise OSError("disk full")
+        saved_paths.append(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(np, "savez_compressed", failing_save)
+        with pytest.raises(OSError, match="disk full"):
+            run_practice_attempt("retry", InversionSettings(), tmp_path, TEST_SEED)
+    assert list(tmp_path.iterdir()) == []
+
+    attempt_dir = run_practice_attempt(
+        "retry", InversionSettings(), tmp_path, TEST_SEED
+    )
+    assert len(list(attempt_dir.iterdir())) == 20
+    assert list(tmp_path.iterdir()) == [attempt_dir]
 
 
 def test_first_practice_attempt_uses_the_default_settings() -> None:
