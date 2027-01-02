@@ -123,8 +123,19 @@ The main project question is: "When a gravity inversion shows a buried target, h
 
 ## Code Reviews 
 
+- **Workflow for every change**:
+  1. The author says what to build.
+  2. The AI assistant creates a branch from the latest `main`.
+  3. The assistant writes the code and tests, or fixes the author's code. The author may also add code to the branch, so pull before each round of work and never overwrite the author's changes.
+  4. The assistant runs all the checks, updates `TESTS.md` and `AI_LOG.md`, and pushes the branch.
+  5. **The author opens the pull request.** GitHub Actions and `CodeRabbit` then run by themselves.
+  6. The assistant reads the comments, fixes the valid ones, and explains any it would skip. Anything touching physics, fair-comparison rules, or locked settings goes to the author first.
+  7. **The author reviews, makes the final decision, and merges.** The assistant never opens or merges a pull request.
 - **DO NOT** push code directly to `main`. Instead work on a branch and open a pull request. Branch names should concretely and efficiently describe the main task that was completed (eg. `inversion-l2-irls`). 
 - Merge **only** when all 4 checks pass and every `CodeRabbit` comment is fixed or answered. 
+- **When to wait for `CodeRabbit`**: Its free reviews are limited, so wait for one only on major changes to `src/` or `tests/` (such as scoring or the practice-body runs), and always on the commit that locks the settings. Small fixes and documentation-only pull requests can be merged once the checks pass.
+  - If the limit is reached on a major change, wait for it to reset, then comment `@coderabbitai review`.
+  - The assistant says whether a change is major when it pushes the branch, and pushes review fixes together to use fewer reviews.
 - Treat the comments made by `CodeRabbit` as suggestions. **The author should always make the final decision and the rules laid out in this file win any conflict**. 
 - **DO NOT** change physics, fair-comparison rules, or locked settings just because a review comment mentions it. flag it to the author first. 
 - The commit that locks the settings must be reviewed and merged before the hidden set is run. 

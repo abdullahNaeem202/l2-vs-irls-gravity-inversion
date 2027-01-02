@@ -56,7 +56,9 @@ How code should be written and structured throughout this project. The goal is t
 
 The author will be using `CodeRabbit` for code review in this project. This means that the full workflow will be as follows: 
 
-`Assistant code -> tests are verified -> CI gates with Actions -> External Reviewer -> **author makes the final decision**.`
+`Author's request -> assistant's branch, code and tests -> author opens the PR -> GitHub Actions and CodeRabbit -> assistant fixes or explains -> author decides and merges`
+
+The full steps are under "Code Reviews" in `AGENTS.md`.
 
 - keep each PR small and to one change, say exactly what changed, why the change was needed, and how it was verified. 
 - Read your own diff before asking for a review. 
