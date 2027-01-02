@@ -1,7 +1,7 @@
 """Tests for the L2 and IRLS inversions."""
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import FrozenInstanceError, dataclass
 from typing import cast, get_args
 
 import numpy as np
@@ -12,6 +12,7 @@ from simpeg.potential_fields import gravity
 
 from l2_vs_irls_gravity_inversion.invert import (
     InversionResult,
+    InversionSettings,
     Method,
     StopReason,
     _get_stop_reason,
@@ -125,6 +126,86 @@ def test_make_regularization_differs_only_in_norms() -> None:
     assert np.allclose(irls.reference_model, reference_model)
     for name in ("reference_model_in_smooth", "gradient_type", "irls_scaled"):
         assert getattr(l2, name) == getattr(irls, name)
+
+
+def test_inversion_settings_cannot_be_changed_after_creation() -> None:
+    settings = InversionSettings()
+    name = "max_irls_cycles"
+
+    with pytest.raises(FrozenInstanceError):
+        setattr(settings, name, 50)
+
+
+def test_inversion_settings_reach_simpeg(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Every value differs from its default, so a hard-coded setting would be caught.
+    settings = InversionSettings(
+        norms_irls=(1, 2, 2, 2),
+        alpha_s_scale=2.0,
+        alpha_x=3.0,
+        alpha_y=4.0,
+        alpha_z=5.0,
+        beta0_ratio=6.0,
+        beta_seed=7,
+        cooling_factor=3.0,
+        cooling_rate=2,
+        chifact_start=1.5,
+        f_min_change=1e-3,
+        max_irls_cycles=8,
+        lower_bound_gcc=0.01,
+        upper_bound_gcc=0.5,
+        starting_density_gcc=0.02,
+        reference_density_gcc=0.03,
+        max_iterations=9,
+        max_line_search=10,
+        cg_max_iterations=11,
+        cg_tolerance=0.1,
+    )
+    captured: list[tuple[inversion.BaseInversion, NDArray[np.float64]]] = []
+
+    # Look at the setup without spending time on a real inversion.
+    def record_only(
+        self: inversion.BaseInversion, starting_model: NDArray[np.float64]
+    ) -> NDArray[np.float64]:
+        captured.append((self, starting_model))
+        self.invProb.opt.iter = 0  # a real run sets this
+        return starting_model
+
+    monkeypatch.setattr(inversion.BaseInversion, "run", record_only)
+    mesh = generate_tensor_mesh_inversion()
+    run_inversion(make_test_survey(), mesh, np.zeros(81), "irls", settings)
+
+    simpeg_inversion, starting_model = captured[0]
+    reg = simpeg_inversion.invProb.reg
+    optimizer = simpeg_inversion.invProb.opt
+    update_irls, _, starting_beta, _ = simpeg_inversion.directiveList.dList
+
+    assert np.allclose(reg.norms, [1, 2, 2, 2])
+    assert reg.alpha_s == pytest.approx(2.0 / 50.0**2)
+    assert (reg.alpha_x, reg.alpha_y, reg.alpha_z) == pytest.approx((3.0, 4.0, 5.0))
+    assert np.allclose(reg.reference_model, 0.03)
+    assert np.allclose(starting_model, 0.02)
+    assert optimizer.lower is not None
+    assert optimizer.upper is not None
+    assert np.allclose(optimizer.lower, 0.01)
+    assert np.allclose(optimizer.upper, 0.5)
+    assert (optimizer.maxIter, optimizer.maxIterLS, optimizer.cg_maxiter) == (9, 10, 11)
+    assert optimizer.cg_rtol == pytest.approx(0.1)
+    assert update_irls.cooling_factor == pytest.approx(3.0)
+    assert update_irls.cooling_rate == 2
+    assert update_irls.chifact_start == pytest.approx(1.5)
+    assert update_irls.f_min_change == pytest.approx(1e-3)
+    assert update_irls.max_irls_iterations == 8
+    assert starting_beta.beta0_ratio == pytest.approx(6.0)
+    assert starting_beta.random_seed == 7
+
+
+def test_padding_cells_change_only_the_padding() -> None:
+    mesh = generate_tensor_mesh_inversion(padding_cells=5)
+
+    # 16 core cells across and 8 down, plus 5 padding cells per side but none on top.
+    assert mesh.shape_cells == (26, 26, 13)
+    assert np.allclose(mesh.h[0][5:-5], 50.0)
+    assert np.allclose(mesh.h[2][5:], 50.0)
 
 
 def test_make_regularization_rejects_unknown_method() -> None:
