@@ -133,6 +133,9 @@ The main project question is: "When a gravity inversion shows a buried target, h
   7. **The author reviews, makes the final decision, and merges.** The assistant never opens or merges a pull request.
 - **DO NOT** push code directly to `main`. Instead work on a branch and open a pull request. Branch names should concretely and efficiently describe the main task that was completed (eg. `inversion-l2-irls`). 
 - Merge **only** when all 4 checks pass and every `CodeRabbit` comment is fixed or answered. 
+- **When to wait for `CodeRabbit`**: Its free reviews are limited, so wait for one only on major changes to `src/` or `tests/` (such as scoring or the practice-body runs), and always on the commit that locks the settings. Small fixes and documentation-only pull requests can be merged once the checks pass.
+  - If the limit is reached on a major change, wait for it to reset, then comment `@coderabbitai review`.
+  - The assistant says whether a change is major when it pushes the branch, and pushes review fixes together to use fewer reviews.
 - Treat the comments made by `CodeRabbit` as suggestions. **The author should always make the final decision and the rules laid out in this file win any conflict**. 
 - **DO NOT** change physics, fair-comparison rules, or locked settings just because a review comment mentions it. flag it to the author first. 
 - The commit that locks the settings must be reviewed and merged before the hidden set is run. 
