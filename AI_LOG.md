@@ -2,6 +2,15 @@
 
 A record of work done with AI coding assistants on this project: what was asked, what was changed, and how it was verified. Newest entries first.
 
+## 2027-01-01 — CI checks and code review process
+
+- **Tool**: Claude Code
+- **Request**: Advise on adding CodeRabbit and a review step before code reaches `main`, explain how to set up GitHub Actions and CodeRabbit, and check the result.
+- **Changes**:
+  - The author decided to add the review process, and wrote the review rules in `AGENTS.md` and `CODING_GUIDELINES.md` from the assistant's suggestions. They apply to all work after `invert.py` (commit `f0f28da`).
+  - The author added `.github/workflows/checks.yml`, which runs the tests, formatting, linting and type checks on every pull request, and `.coderabbit.yaml`. The assistant drafted both files.
+- **Verification**: Confirmed that both config files are valid YAML. `uv run pytest -q`, `uv run ruff format --check .`, `uv run ruff check .`, `uv run pyrefly check` and `uv lock --check` pass locally. The workflow had not yet run on GitHub when this was written.
+
 ## 2027-01-01 — Tests for `invert.py`
 
 - **Tool**: Claude Code
