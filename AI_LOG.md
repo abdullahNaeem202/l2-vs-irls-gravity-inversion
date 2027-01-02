@@ -15,6 +15,7 @@ A record of work done with AI coding assistants on this project: what was asked,
   - Fixed the author's first draft, including a generator created without a seed, which would have made every run different.
   - Wrote `draw_accepted_body`, `draw_practice_bodies`, `run_dataset`, `run_practice_attempt`, `main` and `InversionSettings`, which also holds the number of padding cells.
   - Wrote `tests/test_run_experiment.py` and the new settings tests in `tests/test_invert.py`, and updated `TESTS.md`.
+  - Updated `README.md` with the new script, how bodies are chosen, and the body ranges.
 - **Status**: No practice or hidden body has been drawn. All tests and trial runs used unrelated seeds (5000 and up).
 - **Verification**: Inversion results for one test body were identical before and after adding the settings object. A full trial attempt ran from start to finish in a temporary folder. Broke a copy of the script in six ways to confirm that the tests notice. `uv run pytest -q`, `uv run ruff format --check .`, `uv run ruff check .`, `uv run pyrefly check`.
 
